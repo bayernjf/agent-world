@@ -49,7 +49,7 @@
 | AW-04 | 已修复（关键路径） | 关闭图标按钮统一 `aria-label`；控制/检查器开关补 `aria-expanded`/`aria-controls`；日历上/下月、FailurePanel、SourceImages 图标按钮补名称。 |
 | AW-05 | 已修复 | 新增 `useConfirmAction` 与 `PromptDialog`；VersionPanel、KnowledgePanel、RunCompare、ReviewQueue、ControlPanel 全部移除 `window.alert/confirm/prompt`。 |
 | AW-06 | 已修复 | `.skip-link` 指向 `#main-stage`；`main.stage` 可聚焦；HUD 品牌改 `h1`，控制面板/检查器补地标名称。 |
-| AW-07 | 部分修复（第二轮扩展） | `AsyncState` 已覆盖 ReviewQueue、VersionPanel、KnowledgePanel、CostReport、EvalReport、RunHistory：加载失败显示错误、明细与重试，不再按空态渲染。CostReport、EvalReport 同步迁移到 `Dialog`，移除手写 Escape 监听；新增失败/重试组件测试。其余低频异步面板仍待统一。 |
+| AW-07 | 已基本修复（第二轮扩展） | `AsyncState` 覆盖 ReviewQueue、VersionPanel、KnowledgePanel、CostReport、EvalReport、RunHistory、BatchManager、PublishTargets、ABReport、CollaboratorsModal、PerformanceDashboard、ProductGallery：加载失败显示错误与重试，不再伪装空态。CostReport、EvalReport、BatchManager、PublishTargets、CollaboratorsModal、PerformanceDashboard 迁移到 `Dialog`；ProductGallery 保留其特殊 overlay 结构未迁移。 |
 
 ### 验收记录
 
@@ -63,7 +63,7 @@
 
 ### 保留项
 
-- 低频 raw `.modal-backdrop` 尚未全部迁移 `Dialog`；AW-07 尚未覆盖所有异步面板。
+- 低频 raw `.modal-backdrop` 尚未全部迁移 `Dialog`（FeedbackModal、BrandAssets、CalendarView、OperationsDashboard、CommandPalette、UpgradeGate 等）；ProductGallery 主弹窗保留 raw backdrop 以承载 detail/run 叠加层。
 - 画布固定 `viewBox 1440×640` 在窄高窗口存在上下信箱区，已用画布底色消除视觉断层，未改坐标系统。
 - `pnpm lint` 的 59 条 hook dependency warnings 属既有或本轮新增技术债，未作为失败门。
 
@@ -81,4 +81,16 @@
   - `pnpm -C apps/web build` 通过，保留既有 >500kB chunk 警告。
   - 运行时与 axe 未重跑；第一轮 1280/1024/Review 对话框/768 边界基线仍有效，本轮改动范围为报表与历史内部状态。
 - 提交：`15a7a7f2 fix(web): surface report and history load errors`。
-- 未完成：Collaborators、BatchManager、PublishTargets、ProductGallery、ABReport、PerformanceDashboard 等异步面板尚未统一；AW-07 未关闭。
+
+### AW-07 剩余异步面板三态收口
+
+- `BatchManager.tsx`、`PublishTargets.tsx`、`ABReport.tsx`、`CollaboratorsModal.tsx`、`PerformanceDashboard.tsx`：`load` 的 `catch` 从 `/* ignore */` 改为写入独立 `loadError` 并清空数据，三态改由 `AsyncState` 渲染，错误态带“刷新”重试，不再把失败渲染成“暂无数据/空态”。
+- `ProductGallery.tsx`：`listArtifacts` 与 `listRuns` 两个加载路径分别新增 `productsError`/`runsError`，失败不再落到 `noProducts`/`noRuns` 空态；`ArtifactDetail`/`RunProductViewer` 原已用 `err` 区分失败，保持不变。
+- `BatchManager`、`PublishTargets`、`CollaboratorsModal`、`PerformanceDashboard` 由手写 `.modal-backdrop` 迁移到 `Dialog`（Escape/背景点击/焦点由基础组件接管）；`ProductGallery` 因 detail/run 叠加层布局保留原结构。
+- i18n：`batchManager.loadFailed`、`publishTargets.loadFailed`、`abReport.loadFailed`、`performance.loadFailed`、`productGallery.productsLoadFailed`/`runsLoadFailed` 中英文补齐。
+- 验证：
+  - `pnpm -C apps/web typecheck` 通过。
+  - `pnpm -C apps/web test`：114 文件 / 2070 测试通过（新增 6 例“失败显示错误并可重试/不再伪装空态”）。
+  - `pnpm -C apps/web build` 通过，保留既有 >500kB chunk 警告；`pnpm lint` 退出 0、59 warnings（既有 hook dependency warnings）。
+  - 运行时与 axe 未重跑；第一轮 1280/1024/Review 对话框/768 边界基线仍有效，本轮改动范围为面板内部异步状态与 Dialog 迁移，均有对应组件测试覆盖。
+- 未完成：ProductGallery 主弹窗的 raw backdrop、其余低频 modal 迁移仍待 AW-01 延续项处理；画布固定 viewBox 未改。
