@@ -84,6 +84,13 @@ pnpm dev
 - Board (web UI): <http://localhost:5173>
 - Engine / API: <http://localhost:8791>
 
+### Desktop workstation boundary
+
+Agent World is a **desktop workstation**, not a phone/tablet app. The canvas,
+control panel and inspector need at least 1024px of usable width. The web UI
+shows an explicit desktop-only notice below 1024px instead of compressing the
+three-column workspace into an unusable layout.
+
 ### 5-minute first run
 
 1. **Open the board** at <http://localhost:5173> and register an account.

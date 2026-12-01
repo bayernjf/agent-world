@@ -38,3 +38,31 @@
 
 - agent-world 是否承诺移动端/平板使用？若否，应在 README 与界面显式声明“桌面工作站”，避免用沉默的固定布局承担移动端访问。
 - 画布 10px 标签是否属于“视觉密度”设计目标？若是，需要给用户提供“紧凑/舒适”密度切换。
+
+## 修复状态（2026-12-02）
+
+| 编号 | 状态 | 落点 |
+|---|---|---|
+| AW-01 | 已修复（关键流程） | 新增共享 `Dialog`：`role="dialog"`、`aria-modal`、标题自动关联、初始焦点、Tab 圈定、Escape/遮罩关闭、body 滚动锁定、焦点归还；迁移 ConfirmDialog、ABDialog、ABReport、AccountDialog、AdminPanel、ClaimDialog、ModelAssignModal、NewGraphDialog、Settings、VariablesModal。低频 raw modal 仍待后续迁移。 |
+| AW-02 | 已修复 | 明确为桌面工作站：`<1024px` 隐藏工作区并显示边界提示；README 增加 `Desktop workstation boundary`；`.stage` 改为纵向 flex，画布充满剩余高度；1024 下 HUD 压缩到 93px 单行动作区。 |
+| AW-03 | 已修复 | `--text-xs` 11→12、`--text-sm` 12→13、`--text-base` 13→14；`styles.css` 无 10px 声明，原 10px 统一为 11px；minimap 缩放文字 9→11px。 |
+| AW-04 | 已修复（关键路径） | 关闭图标按钮统一 `aria-label`；控制/检查器开关补 `aria-expanded`/`aria-controls`；日历上/下月、FailurePanel、SourceImages 图标按钮补名称。 |
+| AW-05 | 已修复 | 新增 `useConfirmAction` 与 `PromptDialog`；VersionPanel、KnowledgePanel、RunCompare、ReviewQueue、ControlPanel 全部移除 `window.alert/confirm/prompt`。 |
+| AW-06 | 已修复 | `.skip-link` 指向 `#main-stage`；`main.stage` 可聚焦；HUD 品牌改 `h1`，控制面板/检查器补地标名称。 |
+| AW-07 | 部分修复 | 新增 `AsyncState`（loading/empty/error + retry + live 语义）；ReviewQueue、VersionPanel、KnowledgePanel 接入，VersionPanel 加载失败不再伪装空态。其余异步面板沿用原实现，待后续统一。 |
+
+### 验收记录
+
+- `pnpm typecheck` 通过；`pnpm -C apps/web test`：114 文件 / 2062 测试通过；`pnpm -C apps/web build` 通过（既有 >500kB chunk 警告保留）；`pnpm lint` 退出 0（既有 hook dependency warnings）。
+- Playwright 隔离实例（API `127.0.0.1:18792`、Web `127.0.0.1:5177`，账号 `aw-ui-test@example.com`）：
+  - 1280×900、1024×768 工作台可进入，画布填满剩余高度，1024 HUD 单行动作区无换行。
+  - 768×900 显示桌面工作站边界提示，无工作区控件。
+  - Account 对话框 `role=dialog`、标题关联、焦点移入、Escape 关闭、焦点回到 Account 触发按钮；Settings 对话框同样具备 dialog 语义。
+  - axe-core：1280 工作台 0、1024 工作台 0、Review Queue 对话框 0、768 边界页 0。
+- 截图：`/tmp/aw-app-1280.png`、`/tmp/aw-app-1024.png`、`/tmp/aw-app-768.png`、`/tmp/aw-account-dialog.png`、`/tmp/aw-review-dialog.png`。
+
+### 保留项
+
+- 低频 raw `.modal-backdrop` 尚未全部迁移 `Dialog`；AW-07 尚未覆盖所有异步面板。
+- 画布固定 `viewBox 1440×640` 在窄高窗口存在上下信箱区，已用画布底色消除视觉断层，未改坐标系统。
+- `pnpm lint` 的 59 条 hook dependency warnings 属既有或本轮新增技术债，未作为失败门。
