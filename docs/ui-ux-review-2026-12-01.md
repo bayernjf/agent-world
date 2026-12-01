@@ -49,7 +49,7 @@
 | AW-04 | 已修复（关键路径） | 关闭图标按钮统一 `aria-label`；控制/检查器开关补 `aria-expanded`/`aria-controls`；日历上/下月、FailurePanel、SourceImages 图标按钮补名称。 |
 | AW-05 | 已修复 | 新增 `useConfirmAction` 与 `PromptDialog`；VersionPanel、KnowledgePanel、RunCompare、ReviewQueue、ControlPanel 全部移除 `window.alert/confirm/prompt`。 |
 | AW-06 | 已修复 | `.skip-link` 指向 `#main-stage`；`main.stage` 可聚焦；HUD 品牌改 `h1`，控制面板/检查器补地标名称。 |
-| AW-07 | 部分修复 | 新增 `AsyncState`（loading/empty/error + retry + live 语义）；ReviewQueue、VersionPanel、KnowledgePanel 接入，VersionPanel 加载失败不再伪装空态。其余异步面板沿用原实现，待后续统一。 |
+| AW-07 | 部分修复（第二轮扩展） | `AsyncState` 已覆盖 ReviewQueue、VersionPanel、KnowledgePanel、CostReport、EvalReport、RunHistory：加载失败显示错误、明细与重试，不再按空态渲染。CostReport、EvalReport 同步迁移到 `Dialog`，移除手写 Escape 监听；新增失败/重试组件测试。其余低频异步面板仍待统一。 |
 
 ### 验收记录
 
@@ -66,3 +66,19 @@
 - 低频 raw `.modal-backdrop` 尚未全部迁移 `Dialog`；AW-07 尚未覆盖所有异步面板。
 - 画布固定 `viewBox 1440×640` 在窄高窗口存在上下信箱区，已用画布底色消除视觉断层，未改坐标系统。
 - `pnpm lint` 的 59 条 hook dependency warnings 属既有或本轮新增技术债，未作为失败门。
+
+## 第二轮修复（2026-12-02）
+
+### AW-07 报表与历史异步状态
+
+- `CostReport.tsx`、`EvalReport.tsx`：`load` 增加 `catch`，失败清空 `report` 并写入 `loadError`；加载/空/错误三态改由 `AsyncState` 渲染，错误态提供“刷新”重试。
+- 两个报表弹窗由手写 `.modal-backdrop`/`.modal` 迁移到 `Dialog`，Escape、背景点击和焦点管理统一由基础组件接管。
+- `RunHistory.tsx`：新增独立 `loadError`，列表请求失败时显示错误与重试，并阻止错误态落入“没有匹配的运行”空态；重跑失败仍走原 `errorMsg`。
+- i18n：`modals.reports.loadFailed`、`run.history.loadFailed` 中英文补齐。
+- 验证：
+  - `pnpm -C apps/web typecheck` 通过。
+  - `pnpm -C apps/web test`：114 文件 / 2064 测试通过（新增 CostReport、EvalReport 失败重试各 1 例）。
+  - `pnpm -C apps/web build` 通过，保留既有 >500kB chunk 警告。
+  - 运行时与 axe 未重跑；第一轮 1280/1024/Review 对话框/768 边界基线仍有效，本轮改动范围为报表与历史内部状态。
+- 提交：`15a7a7f2 fix(web): surface report and history load errors`。
+- 未完成：Collaborators、BatchManager、PublishTargets、ProductGallery、ABReport、PerformanceDashboard 等异步面板尚未统一；AW-07 未关闭。
