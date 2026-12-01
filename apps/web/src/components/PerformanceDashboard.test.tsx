@@ -104,6 +104,13 @@ describe("PerformanceDashboard", () => {
     expect(container).toBeEmptyDOMElement();
   });
 
+  it("shows a load error instead of the empty state", async () => {
+    mockListMetrics.mockRejectedValue(new Error("boom"));
+    render(<PerformanceDashboard open onClose={vi.fn()} />);
+    expect(await screen.findByText("业绩数据加载失败")).toBeInTheDocument();
+    expect(screen.getByText("boom")).toBeInTheDocument();
+  });
+
   it("renders title and summary cards with computed metrics", async () => {
     await renderDashboard();
     expect(screen.getByText("效果数据")).toBeInTheDocument();

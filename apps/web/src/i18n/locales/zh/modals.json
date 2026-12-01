@@ -354,7 +354,8 @@
     "rowIndexHeader": "行",
     "inputLabel": "输入",
     "statusLabel": "状态",
-    "retry": "重跑"
+    "retry": "重跑",
+    "loadFailed": "批次加载失败"
   },
   "calendar": {
     "title": "内容日历",
@@ -422,7 +423,8 @@
     "costUsd": "成本 (USD)",
     "costUsdPh": "成本 USD（如 0.123）",
     "costEmpty": "暂无内容成本，先在下方录入。",
-    "addCostFailed": "录入成本失败"
+    "addCostFailed": "录入成本失败",
+    "loadFailed": "业绩数据加载失败"
   },
   "operations": {
     "title": "运营工作台",
@@ -484,7 +486,8 @@
     "missingFields": "平台与目标地址不能为空",
     "addFailed": "新增渠道失败",
     "loading": "加载中…",
-    "empty": "暂无发布渠道，先在下方新增。"
+    "empty": "暂无发布渠道，先在下方新增。",
+    "loadFailed": "发布目标加载失败"
   },
   "knowledge": {
     "title": "知识库 / 档案室",
@@ -895,7 +898,8 @@
     "gateFailed": "未过 {{score}}/10",
     "gateBelowBar": "低于质量线 {{bar}}",
     "gateMutatesHint": "目标厂房与质检站之间存在改写内容的节点，各分支判定的可比性受限。",
-    "gateFootnote": "「质检站判定」为各分支目标厂房下游最近质检站的最终结果，仅供参考，不参与自动推荐。"
+    "gateFootnote": "「质检站判定」为各分支目标厂房下游最近质检站的最终结果，仅供参考，不参与自动推荐。",
+    "loadFailed": "A/B 报告加载失败"
   },
   "runCompare": {
     "title": "运行对比",
@@ -968,6 +972,8 @@
     "openLink": "打开链接 ↗",
     "copy": "复制",
     "download": "下载",
-    "openImage": "打开原图"
+    "openImage": "打开原图",
+    "productsLoadFailed": "成品加载失败",
+    "runsLoadFailed": "运行记录加载失败"
   }
 }

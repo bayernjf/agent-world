@@ -3,6 +3,7 @@ import { Trans, useTranslation } from "react-i18next";
 import { api, type ABReport as Report } from "../lib/api";
 import Tooltip from "./Tooltip";
 import Dialog from "./Dialog";
+import AsyncState from "./AsyncState";
 
 interface Props {
   open: boolean;
@@ -26,17 +27,19 @@ export default function ABReport({ open, groupId, onClose }: Props) {
   const { t } = useTranslation();
   const [report, setReport] = useState<Report | null>(null);
   const [loading, setLoading] = useState(false);
+  const [loadError, setLoadError] = useState("");
 
   const load = useCallback(async () => {
     setLoading(true);
     try {
       setReport(await api.abReport(groupId));
-    } catch {
-      /* keep previous report on transient failure */
+      setLoadError("");
+    } catch (e) {
+      setLoadError(e instanceof Error ? e.message : t("modals:abReport.loadFailed"));
     } finally {
       setLoading(false);
     }
-  }, [groupId]);
+  }, [groupId, t]);
 
   useEffect(() => {
     if (!open || !groupId) return;
@@ -76,15 +79,18 @@ export default function ABReport({ open, groupId, onClose }: Props) {
         </div>
       </div>
       <div className="modal__body">
-          {!report ? (
-            <p
-              className="muted"
-              style={{ textAlign: "center", padding: "var(--space-10) 0" }}
-            >
-              {t("modals:reports.loading")}
-            </p>
+          {loadError && !report ? (
+            <AsyncState
+              kind="error"
+              title={t("modals:abReport.loadFailed")}
+              detail={loadError}
+              actionLabel={t("common.refresh")}
+              onAction={() => void load()}
+            />
+          ) : !report ? (
+            <AsyncState kind="loading" title={t("modals:reports.loading")} />
           ) : report.arms.length === 0 ? (
-            <p className="muted">{t("modals:abReport.empty")}</p>
+            <AsyncState kind="empty" title={t("modals:abReport.empty")} />
           ) : (
             <>
               <p className="muted">

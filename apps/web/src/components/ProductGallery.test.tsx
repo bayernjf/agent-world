@@ -172,6 +172,15 @@ describe("ProductGallery", () => {
   });
 
   describe("数据加载", () => {
+    it("加载失败显示错误而非空态", async () => {
+      mockListArtifacts.mockRejectedValue(new Error("boom"));
+      render(<ProductGallery open onClose={() => {}} />);
+      expect(await screen.findByText("成品加载失败")).toBeInTheDocument();
+      expect(screen.getByText("boom")).toBeInTheDocument();
+      expect(screen.queryByText(/暂无成品/)).toBeNull();
+    });
+
+
     it("打开时调用 api.listArtifacts(60, 0)", async () => {
       render(<ProductGallery open onClose={() => {}} />);
       await waitFor(() => {

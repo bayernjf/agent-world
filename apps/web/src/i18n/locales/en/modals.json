@@ -354,7 +354,8 @@
     "rowIndexHeader": "Row",
     "inputLabel": "Input",
     "statusLabel": "Status",
-    "retry": "Retry"
+    "retry": "Retry",
+    "loadFailed": "Failed to load batches"
   },
   "calendar": {
     "title": "Content calendar",
@@ -422,7 +423,8 @@
     "costUsd": "Cost (USD)",
     "costUsdPh": "Cost USD (e.g. 0.123)",
     "costEmpty": "No content cost yet — record one below.",
-    "addCostFailed": "Could not record the cost"
+    "addCostFailed": "Could not record the cost",
+    "loadFailed": "Failed to load performance data"
   },
   "operations": {
     "title": "Operations",
@@ -484,7 +486,8 @@
     "missingFields": "Platform and destination are required",
     "addFailed": "Could not add the channel",
     "loading": "Loading…",
-    "empty": "No publish channels yet — add one below."
+    "empty": "No publish channels yet — add one below.",
+    "loadFailed": "Failed to load publish targets"
   },
   "knowledge": {
     "title": "Knowledge Base / Archive",
@@ -895,7 +898,8 @@
     "gateFailed": "Failed {{score}}/10",
     "gateBelowBar": "Below bar {{bar}}",
     "gateMutatesHint": "A content-mutating node sits between the target and the gate, so verdicts across arms are less directly comparable.",
-    "gateFootnote": "“Quality gate” shows the final verdict of the nearest downstream gate for each arm's target node. It is informational only and does not affect the automatic recommendation."
+    "gateFootnote": "“Quality gate” shows the final verdict of the nearest downstream gate for each arm's target node. It is informational only and does not affect the automatic recommendation.",
+    "loadFailed": "Failed to load A/B report"
   },
   "runCompare": {
     "title": "Run Compare",
@@ -968,6 +972,8 @@
     "openLink": "Open link ↗",
     "copy": "Copy",
     "download": "Download",
-    "openImage": "Open image"
+    "openImage": "Open image",
+    "productsLoadFailed": "Failed to load products",
+    "runsLoadFailed": "Failed to load runs"
   }
 }

@@ -320,6 +320,17 @@ describe("ABReport", () => {
     });
   });
 
+  it("shows a load error instead of the loading state", async () => {
+    mockAbReport.mockRejectedValue(new Error("boom"));
+    renderModal();
+    expect(await screen.findByText("A/B 报告加载失败")).toBeInTheDocument();
+    expect(screen.getByText("boom")).toBeInTheDocument();
+    const before = mockAbReport.mock.calls.length;
+    const retries = screen.getAllByRole("button", { name: "刷新" });
+    fireEvent.click(retries[retries.length - 1]);
+    await waitFor(() => expect(mockAbReport.mock.calls.length).toBeGreaterThan(before));
+  });
+
   describe("刷新", () => {
     it("点击刷新按钮调用 api.abReport", async () => {
       await renderAndWait();

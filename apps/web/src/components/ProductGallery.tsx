@@ -15,6 +15,7 @@ import FinishedProduct from "./FinishedProduct";
 import { useTranslation } from "react-i18next";
 import { formatShortDateTime } from "../i18n/utils";
 import Tooltip from "./Tooltip";
+import AsyncState from "./AsyncState";
 
 interface Props {
   open: boolean;
@@ -91,15 +92,20 @@ export default function ProductGallery({ open, onClose }: Props) {
   const [runsTotal, setRunsTotal] = useState(0);
   const [runsLoading, setRunsLoading] = useState(false);
   const [viewRun, setViewRun] = useState<RunSummary | null>(null);
+  const [productsError, setProductsError] = useState("");
+  const [runsError, setRunsError] = useState("");
 
   const load = useCallback(async (offset: number) => {
     setLoading(true);
+    setProductsError("");
     try {
       const page = await api.listArtifacts(PAGE, offset);
       setItems((prev) => (offset === 0 ? page : [...prev, ...page]));
       setHasMore(page.length === PAGE);
     } catch (err) {
-      console.error("load artifacts failed", err);
+      if (offset === 0) setItems([]);
+      setHasMore(false);
+      setProductsError(err instanceof Error ? err.message : String(err));
     } finally {
       setLoading(false);
     }
@@ -107,12 +113,15 @@ export default function ProductGallery({ open, onClose }: Props) {
 
   const loadRuns = useCallback(async (offset: number) => {
     setRunsLoading(true);
+    setRunsError("");
     try {
       const d = await api.listRuns({ limit: RUN_PAGE, offset });
       setRuns((prev) => (offset === 0 ? d.runs : [...prev, ...d.runs]));
       setRunsTotal(d.total);
     } catch (err) {
-      console.error("load runs failed", err);
+      if (offset === 0) setRuns([]);
+      setRunsTotal(0);
+      setRunsError(err instanceof Error ? err.message : String(err));
     } finally {
       setRunsLoading(false);
     }
@@ -216,20 +225,18 @@ export default function ProductGallery({ open, onClose }: Props) {
 
         <div className="modal__body">
           {view === "run" ? (
-            runsLoading && runs.length === 0 ? (
-              <p
-                className="muted"
-                style={{ textAlign: "center", padding: "var(--space-10) 0" }}
-              >
-                {t("modals:productGallery.loading")}
-              </p>
+            runsError ? (
+              <AsyncState
+                kind="error"
+                title={t("modals:productGallery.runsLoadFailed")}
+                detail={runsError}
+                actionLabel={t("common.refresh")}
+                onAction={() => void loadRuns(0)}
+              />
+            ) : runsLoading && runs.length === 0 ? (
+              <AsyncState kind="loading" title={t("modals:productGallery.loading")} />
             ) : runs.length === 0 ? (
-              <p
-                className="muted"
-                style={{ textAlign: "center", padding: "var(--space-10) 0" }}
-              >
-                {t("modals:productGallery.noRuns")}
-              </p>
+              <AsyncState kind="empty" title={t("modals:productGallery.noRuns")} />
             ) : (
               runGroups!.map((g) => (
                 <section key={g.name} className="gallery-group">
@@ -283,13 +290,16 @@ export default function ProductGallery({ open, onClose }: Props) {
                 </section>
               ))
             )
+          ) : productsError ? (
+            <AsyncState
+              kind="error"
+              title={t("modals:productGallery.productsLoadFailed")}
+              detail={productsError}
+              actionLabel={t("common.refresh")}
+              onAction={() => void load(0)}
+            />
           ) : filtered.length === 0 && !loading ? (
-            <p
-              className="muted"
-              style={{ textAlign: "center", padding: "var(--space-10) 0" }}
-            >
-              {t("modals:productGallery.noProducts")}
-            </p>
+            <AsyncState kind="empty" title={t("modals:productGallery.noProducts")} />
           ) : view === "pipeline" && groups ? (
             groups.map((g) => (
               <section key={g.name} className="gallery-group">

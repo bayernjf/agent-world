@@ -101,6 +101,15 @@ describe("BatchManager", () => {
     await renderManager();
     expect(screen.getByText("暂无批次，先在上方粘贴清单创建。")).toBeInTheDocument();
   });
+  it("shows a load error with retry instead of the empty state", async () => {
+    mockListBatches.mockRejectedValue(new Error("boom"));
+    render(<BatchManager open onClose={vi.fn()} />);
+    expect(await screen.findByText("批次加载失败")).toBeInTheDocument();
+    expect(screen.queryByText("暂无批次，先在上方粘贴清单创建。")).toBeNull();
+    const before = mockListBatches.mock.calls.length;
+    fireEvent.click(screen.getByRole("button", { name: "刷新" }));
+    await waitFor(() => expect(mockListBatches.mock.calls.length).toBeGreaterThan(before));
+  });
 
   it("renders batch list with status and progress", async () => {
     await renderManager();
