@@ -52,7 +52,8 @@
     "diagnose": "Diagnose",
     "diagnosing": "Diagnosing…",
     "diagnosisTitle": "Failure diagnosis",
-    "diagnosisError": "Diagnosis unavailable (model rate-limited or not configured). Try again later or inspect the error directly."
+    "diagnosisError": "Diagnosis unavailable (model rate-limited or not configured). Try again later or inspect the error directly.",
+    "loadFailed": "Failed to load run history"
   },
   "artifacts": {
     "type": {

@@ -124,6 +124,16 @@ describe("EvalReport", () => {
       expect(screen.getByText("加载中…")).toBeInTheDocument();
     });
 
+    it("加载失败显示错误并可重试", async () => {
+      const mock = mockEvalReport;
+      mock.mockRejectedValueOnce(new Error("boom")).mockResolvedValueOnce(sampleReport);
+      renderModal();
+      expect(await screen.findByText("报表加载失败")).toBeInTheDocument();
+      expect(screen.getByText("boom")).toBeInTheDocument();
+      fireEvent.click(screen.getByRole("button", { name: "刷新" }));
+      await waitFor(() => expect(screen.getByText("运行次数")).toBeInTheDocument());
+    });
+
     it("无数据时显示'暂无数据'", async () => {
       mockEvalReport.mockResolvedValue(null);
       await renderAndWait();

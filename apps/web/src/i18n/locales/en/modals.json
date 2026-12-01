@@ -221,7 +221,8 @@
     "avgRework": "Avg rework",
     "avgDuration": "Avg duration",
     "avgScore": "Avg quality",
-    "loading": "Loading…"
+    "loading": "Loading…",
+    "loadFailed": "Failed to load report"
   },
   "costReport": {
     "title": "Cost report",

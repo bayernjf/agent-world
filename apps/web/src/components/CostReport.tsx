@@ -3,6 +3,8 @@ import { useTranslation } from "react-i18next";
 import { formatNumber } from "../i18n/utils";
 import { api, type CostReport as Report } from "../lib/api";
 import Tooltip from "./Tooltip";
+import Dialog from "./Dialog";
+import AsyncState from "./AsyncState";
 
 interface Props {
   open: boolean;
@@ -49,6 +51,7 @@ export default function CostReport({ open, onClose }: Props) {
   const [granularity, setGranularity] = useState<Granularity>("week");
   const [report, setReport] = useState<Report | null>(null);
   const [loading, setLoading] = useState(false);
+  const [loadError, setLoadError] = useState("");
 
   // When the range changes, pick a sensible default granularity.
   useEffect(() => {
@@ -57,9 +60,13 @@ export default function CostReport({ open, onClose }: Props) {
 
   const load = useCallback(async (r: Range) => {
     setLoading(true);
+    setLoadError("");
     try {
       const bounds = rangeToBounds(r);
       setReport(await api.costReport(bounds.from, bounds.to));
+    } catch (error) {
+      setReport(null);
+      setLoadError((error as Error).message);
     } finally {
       setLoading(false);
     }
@@ -68,15 +75,6 @@ export default function CostReport({ open, onClose }: Props) {
   useEffect(() => {
     if (open) void load(range);
   }, [open, range, load]);
-
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
 
   const csvHref = useMemo(() => {
     const b = rangeToBounds(range);
@@ -126,8 +124,7 @@ export default function CostReport({ open, onClose }: Props) {
       .reduce((sum, a) => sum + a.cost_usd, 0) ?? 0;
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
-      <div className="modal modal--wide" onClick={(e) => e.stopPropagation()}>
+    <Dialog open={open} onClose={onClose} className="modal modal--wide">
         <div className="modal__header">
           <h2>{t("modals:costReport.title")}</h2>
           <div style={{ display: "flex", gap: 8 }}>
@@ -172,13 +169,19 @@ export default function CostReport({ open, onClose }: Props) {
         </div>
 
         <div className="modal__body">
-          {loading || !report || !totals ? (
-            <p
-              className="muted"
-              style={{ textAlign: "center", padding: "var(--space-10) 0" }}
-            >
-              {loading ? t("modals:reports.loading") : t("common.empty")}
-            </p>
+          {loadError ? (
+            <AsyncState
+              kind="error"
+              title={t("modals:reports.loadFailed")}
+              detail={loadError}
+              actionLabel={t("common.refresh")}
+              onAction={() => void load(range)}
+            />
+          ) : loading || !report || !totals ? (
+            <AsyncState
+              kind={loading ? "loading" : "empty"}
+              title={loading ? t("modals:reports.loading") : t("common.empty")}
+            />
           ) : (
             <>
               {report.unpricedModels.length > 0 && (
@@ -395,7 +398,6 @@ export default function CostReport({ open, onClose }: Props) {
             </>
           )}
         </div>
-      </div>
-    </div>
+    </Dialog>
   );
 }

@@ -221,7 +221,8 @@
     "avgRework": "平均返工",
     "avgDuration": "平均耗时",
     "avgScore": "平均质量",
-    "loading": "加载中…"
+    "loading": "加载中…",
+    "loadFailed": "报表加载失败"
   },
   "costReport": {
     "title": "成本报表",

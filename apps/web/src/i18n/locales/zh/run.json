@@ -52,7 +52,8 @@
     "diagnose": "智能诊断",
     "diagnosing": "诊断中…",
     "diagnosisTitle": "失败诊断",
-    "diagnosisError": "诊断暂时不可用（模型限流或未配置），请稍后重试或直接查看错误信息。"
+    "diagnosisError": "诊断暂时不可用（模型限流或未配置），请稍后重试或直接查看错误信息。",
+    "loadFailed": "运行历史加载失败"
   },
   "artifacts": {
     "type": {

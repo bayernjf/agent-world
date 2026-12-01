@@ -6,6 +6,7 @@ import { api, type RunSummary } from "../lib/api";
 import { runStatusLabel } from "../lib/run-status";
 import RunTimelineView from "./RunTimelineView";
 import Tooltip from "./Tooltip";
+import AsyncState from "./AsyncState";
 
 interface Props {
   open: boolean;
@@ -181,9 +182,11 @@ export default function RunHistory({ open, onClose, onOpen, onComparePrompt }: P
   const [stats, setStats] = useState<Record<string, RunStats>>({});
   const [rerunning, setRerunning] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState("");
+  const [loadError, setLoadError] = useState("");
 
   const load = () => {
     setLoading(true);
+    setLoadError("");
     api
       .listRuns({
         limit: pageSize,
@@ -195,6 +198,11 @@ export default function RunHistory({ open, onClose, onOpen, onComparePrompt }: P
       .then((d) => {
         setRuns(d.runs);
         setTotal(d.total);
+      })
+      .catch((error) => {
+        setRuns([]);
+        setTotal(0);
+        setLoadError((error as Error).message);
       })
       .finally(() => setLoading(false));
   };
@@ -364,6 +372,15 @@ export default function RunHistory({ open, onClose, onOpen, onComparePrompt }: P
         </div>
         <div className="modal__body runhistory-body">
           {errorMsg && <div className="runhistory-error">{errorMsg}</div>}
+          {loadError && (
+            <AsyncState
+              kind="error"
+              title={t("run:history.loadFailed")}
+              detail={loadError}
+              actionLabel={t("common.refresh")}
+              onAction={load}
+            />
+          )}
 
           {comparing ? (
             <CompareView
@@ -375,9 +392,11 @@ export default function RunHistory({ open, onClose, onOpen, onComparePrompt }: P
           ) : (
             <>
               <div className="runhistory-list">
-                {loading && <div className="note">{t("run:history.loading")}</div>}
-                {!loading && runs.length === 0 && (
-                  <div className="note">{t("run:history.empty")}</div>
+                {!loadError && loading && (
+                  <AsyncState kind="loading" title={t("run:history.loading")} />
+                )}
+                {!loadError && !loading && runs.length === 0 && (
+                  <AsyncState kind="empty" title={t("run:history.empty")} />
                 )}
                 {runs.map((r) => (
                   <Fragment key={r.id}>
