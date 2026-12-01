@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useSession } from "../store/session";
 import { useToast } from "../store/toast";
+import Dialog from "./Dialog";
 
 /**
  * Global "convert demo to a real account" dialog. State lives in useSession so
@@ -71,8 +72,12 @@ export default function ClaimDialog() {
   };
 
   return (
-    <div className="modal-backdrop" onClick={closeClaim}>
-      <div className="modal-confirm claim-dialog" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
+    <Dialog
+      open={claimOpen}
+      onClose={closeClaim}
+      className="modal-confirm claim-dialog"
+      ariaLabel={t("auth:demo.claim.title")}
+    >
         <p className="modal-confirm__title">{t("auth:demo.claim.title")}</p>
         <p className="modal-confirm__desc">
           {claimReason === "quota" ? t("auth:demo.claim.reasonQuota") : claimReason === "locked" ? t("auth:demo.claim.reasonLocked") : t("auth:demo.claim.desc")}
@@ -100,7 +105,6 @@ export default function ClaimDialog() {
             </button>
           </div>
         </form>
-      </div>
-    </div>
+    </Dialog>
   );
 }

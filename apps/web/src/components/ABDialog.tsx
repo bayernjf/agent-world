@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { Graph } from "@agent-world/core";
 import { api } from "../lib/api";
+import Dialog from "./Dialog";
 import Tooltip from "./Tooltip";
 
 /**
@@ -48,8 +49,6 @@ export default function ABDialog({ open, graph, onClose, onLaunched, sample = nu
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
-  if (!open) return null;
-
   const effectiveTarget = isSample
     ? sample!.targetNodeId
     : targetNodeId || textGenNodes[0]?.id || "";
@@ -85,17 +84,21 @@ export default function ABDialog({ open, graph, onClose, onLaunched, sample = nu
   const showForm = isSample || textGenNodes.length > 0;
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
-      <div className="modal modal--wide" onClick={(e) => e.stopPropagation()}>
-        <div className="modal__header">
-          <h2>{t("modals:abDialog.title")}</h2>
-          <Tooltip content={t("common.close")}>
-            <button className="icon-btn" onClick={onClose}>
-              ✕
-            </button>
-          </Tooltip>
-        </div>
-        <div className="modal__body">
+    <Dialog
+      open={open}
+      onClose={onClose}
+      className="modal modal--wide"
+      ariaLabel={t("modals:abDialog.title")}
+    >
+      <div className="modal__header">
+        <h2>{t("modals:abDialog.title")}</h2>
+        <Tooltip content={t("common.close")}>
+          <button className="icon-btn" onClick={onClose} aria-label={t("common.close")}>
+            ✕
+          </button>
+        </Tooltip>
+      </div>
+      <div className="modal__body">
           {!showForm ? (
             <p className="muted">
               {t("modals:abDialog.noTextGen", { node: t("nodes:textGen") })}
@@ -179,8 +182,7 @@ export default function ABDialog({ open, graph, onClose, onLaunched, sample = nu
               </div>
             </>
           )}
-        </div>
       </div>
-    </div>
+    </Dialog>
   );
 }

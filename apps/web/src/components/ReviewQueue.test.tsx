@@ -192,20 +192,22 @@ describe("ReviewQueue", () => {
     });
 
     it("拒绝前先确认，取消则不提交", async () => {
-      vi.spyOn(window, "confirm").mockReturnValue(false);
       await renderQueue();
       fireEvent.click(screen.getByRole("button", { name: "拒绝" }));
-      expect(window.confirm).toHaveBeenCalledWith("驳回 1 条待审运行？这些运行将以失败结束。");
+      expect(screen.getByText("驳回 1 条待审运行？这些运行将以失败结束。")).toBeInTheDocument();
+      fireEvent.click(screen.getByRole("button", { name: "取消" }));
       expect(mockDecide).not.toHaveBeenCalled();
     });
 
     it("确认后提交 reject，报废提交 scrap", async () => {
       await renderQueue();
       fireEvent.click(screen.getByRole("button", { name: "拒绝" }));
+      fireEvent.click(screen.getByRole("button", { name: "确定" }));
       await flush();
       expect(mockDecide).toHaveBeenCalledWith([{ runId: "run-1", action: "reject" }]);
       // flush also clears the in-flight flag, so the row is actionable again.
       fireEvent.click(screen.getByRole("button", { name: "废弃" }));
+      fireEvent.click(screen.getByRole("button", { name: "确定" }));
       await flush();
       expect(mockDecide).toHaveBeenCalledWith([{ runId: "run-1", action: "scrap" }]);
     });
@@ -362,6 +364,7 @@ describe("ReviewQueue", () => {
     it("R 拒绝，E 打开编辑器", async () => {
       await renderQueue();
       fireEvent.keyDown(modal(), { key: "r" });
+      fireEvent.click(screen.getByRole("button", { name: "确定" }));
       await flush();
       expect(mockDecide).toHaveBeenCalledWith([{ runId: "run-1", action: "reject" }]);
       fireEvent.keyDown(modal(), { key: "E" });

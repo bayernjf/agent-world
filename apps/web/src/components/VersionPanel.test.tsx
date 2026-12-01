@@ -259,17 +259,18 @@ describe("VersionPanel", () => {
   });
 
   describe("恢复版本", () => {
-    it("点击恢复调用 window.confirm", async () => {
+    it("点击恢复打开确认对话框", async () => {
       await renderAndWait();
       const restoreButtons = screen.getAllByRole("button", { name: "恢复" });
       fireEvent.click(restoreButtons[0]);
-      expect(window.confirm).toHaveBeenCalledWith(expect.stringContaining("确定恢复"));
+      expect(screen.getByRole("dialog")).toHaveTextContent("确定恢复");
     });
 
     it("确认恢复后调用 fetch POST restore", async () => {
       await renderAndWait();
       const restoreButtons = screen.getAllByRole("button", { name: "恢复" });
       fireEvent.click(restoreButtons[0]);
+      fireEvent.click(screen.getByRole("button", { name: "确定" }));
       await waitFor(() => {
         expect(global.fetch).toHaveBeenCalledWith(
           "/api/graphs/g1/versions/v1/restore",
@@ -282,6 +283,7 @@ describe("VersionPanel", () => {
       const { onClose, onRestored } = await renderAndWait();
       const restoreButtons = screen.getAllByRole("button", { name: "恢复" });
       fireEvent.click(restoreButtons[0]);
+      fireEvent.click(screen.getByRole("button", { name: "确定" }));
       await waitFor(() => {
         expect(onRestored).toHaveBeenCalledTimes(1);
         expect(onClose).toHaveBeenCalledTimes(1);
@@ -289,10 +291,10 @@ describe("VersionPanel", () => {
     });
 
     it("取消恢复不调用 fetch", async () => {
-      window.confirm = vi.fn().mockReturnValue(false);
       await renderAndWait();
       const restoreButtons = screen.getAllByRole("button", { name: "恢复" });
       fireEvent.click(restoreButtons[0]);
+      fireEvent.click(screen.getByRole("button", { name: "取消" }));
       expect(global.fetch).not.toHaveBeenCalledWith(
         expect.stringContaining("/restore"),
         expect.anything(),
@@ -301,17 +303,18 @@ describe("VersionPanel", () => {
   });
 
   describe("删除版本", () => {
-    it("点击删除调用 window.confirm", async () => {
+    it("点击删除打开确认对话框", async () => {
       await renderAndWait();
       const deleteButtons = screen.getAllByRole("button", { name: "删除" });
       fireEvent.click(deleteButtons[0]);
-      expect(window.confirm).toHaveBeenCalledWith(expect.stringContaining("确定删除"));
+      expect(screen.getByRole("dialog")).toHaveTextContent("确定删除");
     });
 
     it("确认删除后调用 fetch DELETE", async () => {
       await renderAndWait();
       const deleteButtons = screen.getAllByRole("button", { name: "删除" });
       fireEvent.click(deleteButtons[0]);
+      fireEvent.click(screen.getByRole("button", { name: "确定" }));
       await waitFor(() => {
         expect(global.fetch).toHaveBeenCalledWith(
           "/api/graphs/g1/versions/v1",
@@ -321,10 +324,10 @@ describe("VersionPanel", () => {
     });
 
     it("取消删除不调用 fetch DELETE", async () => {
-      window.confirm = vi.fn().mockReturnValue(false);
       await renderAndWait();
       const deleteButtons = screen.getAllByRole("button", { name: "删除" });
       fireEvent.click(deleteButtons[0]);
+      fireEvent.click(screen.getByRole("button", { name: "取消" }));
       expect(global.fetch).not.toHaveBeenCalledWith(
         expect.stringContaining("/versions/v1"),
         expect.objectContaining({ method: "DELETE" }),

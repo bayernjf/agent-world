@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
 import { formatDate, formatDateTime } from "../i18n/utils";
 import {
@@ -12,6 +12,7 @@ import {
 } from "../lib/api";
 import { useToast } from "../store/toast";
 import Tooltip from "./Tooltip";
+import Dialog from "./Dialog";
 import ConfirmDialog from "./ConfirmDialog";
 
 const ROLE_LABEL: Record<string, string> = {
@@ -36,6 +37,7 @@ interface Props {
   open: boolean;
   me: { id: string; email: string; role?: string } | null;
   onClose: () => void;
+  returnFocusRef?: RefObject<HTMLElement | null>;
 }
 
 /** Compress an audit detail payload for one-line display. */
@@ -75,7 +77,7 @@ function contextDigest(
 
 type TabKey = "users" | "audit" | "feedback" | "invoices";
 
-export default function AdminPanel({ open, me, onClose }: Props) {
+export default function AdminPanel({ open, me, onClose, returnFocusRef }: Props) {
   const { t, i18n } = useTranslation();
   const showToast = useToast((s) => s.show);
   const isOwner = me?.role === "owner";
@@ -395,21 +397,24 @@ export default function AdminPanel({ open, me, onClose }: Props) {
 
   return (
     <>
-      <div className="modal-backdrop" onClick={onClose}>
-        <div
-          className="modal admin-panel"
-          style={{ width: 680 }}
-          onClick={(e) => e.stopPropagation()}
-        >
-          <div className="modal__header">
-            <h2>{t("modals:adminPanel.title")}</h2>
-            <Tooltip content={t("common.close")}>
-              <button className="icon-btn" onClick={onClose}>
-                ✕
-              </button>
-            </Tooltip>
-          </div>
-          <div className="modal__body">
+      <Dialog
+        open={open}
+        onClose={onClose}
+        className="modal admin-panel"
+        style={{ width: 680 }}
+        ariaLabel={t("modals:adminPanel.title")}
+        closeOnEscape={false}
+        returnFocusRef={returnFocusRef}
+      >
+        <div className="modal__header">
+          <h2>{t("modals:adminPanel.title")}</h2>
+          <Tooltip content={t("common.close")}>
+            <button className="icon-btn" onClick={onClose} aria-label={t("common.close")}>
+              ✕
+            </button>
+          </Tooltip>
+        </div>
+        <div className="modal__body">
             <div className="admin-panel__tabs">
               {isOwner && (
                 <button
@@ -821,9 +826,8 @@ export default function AdminPanel({ open, me, onClose }: Props) {
                 )}
               </div>
             ) : null}
-          </div>
         </div>
-      </div>
+      </Dialog>
       <ConfirmDialog
         open={confirmTarget !== null}
         title={

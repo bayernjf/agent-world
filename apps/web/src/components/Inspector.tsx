@@ -440,7 +440,7 @@ export default function Inspector({
   const node = graph.nodes.find((n) => n.id === selectedId);
   if (!node) {
     return (
-      <aside className="panel inspector">
+      <aside className="panel inspector" aria-label="Node inspector">
         <div className="panel__bar">
           <span>{t("nodes:inspector.nodeDetail")}</span>
         </div>
@@ -491,7 +491,7 @@ export default function Inspector({
   };
 
   return (
-    <aside className="panel inspector">
+    <aside className="panel inspector" aria-label="Node inspector">
       <div className="panel__bar">
         <span>{node.name}</span>
         <span className="muted">{node.kind}</span>

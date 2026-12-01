@@ -72,7 +72,7 @@ export default function PublishTargets({ open, onClose }: Props) {
         <div className="modal__header">
           <h2>{t("modals:publishTargets.title")}</h2>
           <Tooltip content={t("common.close")}>
-            <button className="icon-btn" onClick={onClose}>✕</button>
+            <button className="icon-btn" onClick={onClose} aria-label={t("common.close")}>✕</button>
           </Tooltip>
         </div>
         <div className="modal__body">

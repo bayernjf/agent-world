@@ -120,7 +120,7 @@ describe("SourceImages", () => {
 
     it("每个图片有删除按钮", () => {
       renderComponent();
-      expect(screen.getAllByRole("button", { name: "✕" })).toHaveLength(2);
+      expect(screen.getAllByRole("button", { name: "删除" })).toHaveLength(2);
     });
 
     it("显示添加图片 URL 按钮", () => {
@@ -194,14 +194,14 @@ describe("SourceImages", () => {
   describe("交互 - 删除图片", () => {
     it("点击删除按钮调用 updateNode", () => {
       renderComponent();
-      const deleteBtns = screen.getAllByRole("button", { name: "✕" });
+      const deleteBtns = screen.getAllByRole("button", { name: "删除" });
       fireEvent.click(deleteBtns[0]);
       expect(mockUpdateNode).toHaveBeenCalledTimes(1);
     });
 
     it("删除第一张图片后保留第二张", () => {
       renderComponent();
-      const deleteBtns = screen.getAllByRole("button", { name: "✕" });
+      const deleteBtns = screen.getAllByRole("button", { name: "删除" });
       fireEvent.click(deleteBtns[0]);
       const callArg = mockUpdateNode.mock.calls[0][1];
       expect(callArg.source.images).toEqual(["/api/artifacts/abc123"]);
@@ -209,7 +209,7 @@ describe("SourceImages", () => {
 
     it("删除按钮有 icon-btn--danger class", () => {
       renderComponent();
-      const deleteBtns = screen.getAllByRole("button", { name: "✕" });
+      const deleteBtns = screen.getAllByRole("button", { name: "删除" });
       expect(deleteBtns[0].classList.contains("icon-btn--danger")).toBe(true);
     });
   });

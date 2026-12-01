@@ -119,8 +119,8 @@ export default function SourceImages({
             />
             <button
               className="icon-btn icon-btn--danger"
-
               onClick={() => remove(i)}
+              aria-label={t("common.delete")}
             >
               ✕
             </button>

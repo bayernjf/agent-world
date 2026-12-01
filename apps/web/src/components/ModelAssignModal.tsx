@@ -10,6 +10,7 @@ import {
   type ModelOption,
 } from "../store/graph";
 import Tooltip from "./Tooltip";
+import Dialog from "./Dialog";
 
 interface Props {
   open: boolean;
@@ -148,17 +149,21 @@ export default function ModelAssignModal({ open, onClose, onOpenSettings }: Prop
   const noModels = options.length === 0;
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
-      <div className="modal modal--wide modal--tall" onClick={(e) => e.stopPropagation()}>
-        <div className="modal__header">
-          <div className="model-assign__head-left">
-            <h2>{t("modals:modelAssign.title")}</h2>
-            <span className="model-assign__sub">
-              {t("modals:modelAssign.sub", { name: graph.name })}
-            </span>
-          </div>
-          <Tooltip content={t("common.close")}>
-            <button className="icon-btn" onClick={onClose}>
+    <Dialog
+      open={open}
+      onClose={onClose}
+      className="modal modal--wide modal--tall"
+      ariaLabel={t("modals:modelAssign.title")}
+    >
+      <div className="modal__header">
+        <div className="model-assign__head-left">
+          <h2>{t("modals:modelAssign.title")}</h2>
+          <span className="model-assign__sub">
+            {t("modals:modelAssign.sub", { name: graph.name })}
+          </span>
+        </div>
+        <Tooltip content={t("common.close")}>
+            <button className="icon-btn" onClick={onClose} aria-label={t("common.close")}>
               ✕
             </button>
           </Tooltip>
@@ -274,7 +279,6 @@ export default function ModelAssignModal({ open, onClose, onOpenSettings }: Prop
             </div>
           </>
         )}
-      </div>
-    </div>
+    </Dialog>
   );
 }

@@ -133,7 +133,7 @@ export default function FailurePanel({ onRerun }: Props) {
         <button
           className="icon-btn"
           onClick={() => reset()}
-
+          aria-label={t("common.close")}
           disabled={busy}
         >
           ✕

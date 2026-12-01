@@ -44,7 +44,8 @@
     "diffEdgesRemoved": "Edges removed ({{n}})",
     "diffTriggersChanged": "Trigger configuration changed",
     "diffVariablesChanged": "Global variables changed",
-    "diffPosition": "Canvas position"
+    "diffPosition": "Canvas position",
+    "loadFailed": "Failed to load versions"
   },
   "commandPalette": {
     "ariaLabel": "Command palette",
@@ -356,6 +357,8 @@
   },
   "calendar": {
     "title": "Content calendar",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
     "addTitle": "Add plan",
     "editTitle": "Edit plan",
     "planTitle": "Title",

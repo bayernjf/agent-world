@@ -109,7 +109,7 @@ describe("CostReport", () => {
 
     it("显示关闭按钮", async () => {
       await renderAndWait();
-      expect(screen.getByRole("button", { name: "✕" })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "关闭" })).toBeInTheDocument();
     });
 
     it("显示时间范围选择按钮（近7天/近30天/全部）", async () => {
@@ -256,7 +256,7 @@ describe("CostReport", () => {
   describe("关闭", () => {
     it("点击关闭按钮调用 onClose", async () => {
       const { onClose } = await renderAndWait();
-      fireEvent.click(screen.getByRole("button", { name: "✕" }));
+      fireEvent.click(screen.getByRole("button", { name: "关闭" }));
       expect(onClose).toHaveBeenCalledTimes(1);
     });
 

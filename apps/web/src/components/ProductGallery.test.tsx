@@ -166,7 +166,7 @@ describe("ProductGallery", () => {
     it("有关闭按钮", () => {
       const onClose = vi.fn();
       render(<ProductGallery open onClose={onClose} />);
-      fireEvent.click(screen.getByRole("button", { name: "✕" }));
+      fireEvent.click(screen.getByRole("button", { name: "关闭" }));
       expect(onClose).toHaveBeenCalledTimes(1);
     });
   });

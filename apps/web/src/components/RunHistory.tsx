@@ -309,7 +309,7 @@ export default function RunHistory({ open, onClose, onOpen, onComparePrompt }: P
                 : t("run:history.enterCompare")}
             </button>
             <Tooltip content={t("common.close")}>
-              <button className="icon-btn" onClick={onClose}>
+              <button className="icon-btn" onClick={onClose} aria-label={t("common.close")}>
                 ✕
               </button>
             </Tooltip>

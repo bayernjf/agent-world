@@ -9,6 +9,7 @@ import {
 import { refreshDefaultModel, useGraph } from "../store/graph";
 import type { GraphNode, NodeKind } from "@agent-world/core";
 import KeyInput from "./KeyInput";
+import Dialog from "./Dialog";
 import { McpSettings } from "./McpSettings";
 import { SkillCardSettings } from "./SkillCardSettings";
 import type { McpServerStatus } from "../lib/api";
@@ -800,14 +801,18 @@ export default function Settings({ open, onClose, initialTab }: Props) {
   };
 
   return (
-    <div className="modal-backdrop" onClick={requestClose}>
-      <div className="modal" onClick={(e) => e.stopPropagation()}>
-        <div className="modal__header">
-          <h2>{t("settings:title")}</h2>
-          <button className="link" onClick={requestClose}>
-            {t("settings:modelKeys.close")}
-          </button>
-        </div>
+    <Dialog
+      open={open}
+      onClose={requestClose}
+      className="modal"
+      ariaLabel={t("settings:title")}
+    >
+      <div className="modal__header">
+        <h2>{t("settings:title")}</h2>
+        <button className="link" onClick={requestClose}>
+          {t("settings:modelKeys.close")}
+        </button>
+      </div>
 
         <div className="modal__body">
           <div className="settings-tabs" role="tablist">
@@ -1302,7 +1307,6 @@ export default function Settings({ open, onClose, initialTab }: Props) {
             {t("settings:modelKeys.save")}
           </button>
         </div>
-      </div>
-    </div>
+    </Dialog>
   );
 }

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { api, type ABReport as Report } from "../lib/api";
 import Tooltip from "./Tooltip";
+import Dialog from "./Dialog";
 
 interface Props {
   open: boolean;
@@ -44,17 +45,6 @@ export default function ABReport({ open, groupId, onClose }: Props) {
     return () => clearInterval(timer);
   }, [open, groupId, load]);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
-
-  if (!open) return null;
-
   const allDone =
     report != null &&
     report.arms.length > 0 &&
@@ -62,26 +52,30 @@ export default function ABReport({ open, groupId, onClose }: Props) {
   const winner = report?.arms.find((a) => a.arm === report.recommendedArm);
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
-      <div className="modal modal--wide" onClick={(e) => e.stopPropagation()}>
-        <div className="modal__header">
-          <h2>{t("modals:abReport.title")}</h2>
-          <div style={{ display: "flex", gap: 8 }}>
-            <button
-              className="btn btn--ghost btn--sm"
-              onClick={() => void load()}
-              disabled={loading}
-            >
-              {t("common.refresh")}
+    <Dialog
+      open={open}
+      onClose={onClose}
+      className="modal modal--wide"
+      ariaLabel={t("modals:abReport.title")}
+    >
+      <div className="modal__header">
+        <h2>{t("modals:abReport.title")}</h2>
+        <div style={{ display: "flex", gap: 8 }}>
+          <button
+            className="btn btn--ghost btn--sm"
+            onClick={() => void load()}
+            disabled={loading}
+          >
+            {t("common.refresh")}
+          </button>
+          <Tooltip content={t("common.close")}>
+            <button className="icon-btn" onClick={onClose} aria-label={t("common.close")}>
+              ✕
             </button>
-            <Tooltip content={t("common.close")}>
-              <button className="icon-btn" onClick={onClose}>
-                ✕
-              </button>
-            </Tooltip>
-          </div>
+          </Tooltip>
         </div>
-        <div className="modal__body">
+      </div>
+      <div className="modal__body">
           {!report ? (
             <p
               className="muted"
@@ -207,8 +201,7 @@ export default function ABReport({ open, groupId, onClose }: Props) {
               </p>
             </>
           )}
-        </div>
       </div>
-    </div>
+    </Dialog>
   );
 }

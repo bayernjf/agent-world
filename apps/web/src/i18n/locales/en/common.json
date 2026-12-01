@@ -29,7 +29,10 @@
     "themeToLight": "Switch to light theme",
     "themeToDark": "Switch to dark theme",
     "themeLight": "Light",
-    "themeDark": "Dark"
+    "themeDark": "Dark",
+    "skipToContent": "Skip to main content",
+    "desktopOnlyTitle": "Agent World is a desktop workstation",
+    "desktopOnlyDesc": "The canvas, inspector and control panel need at least 1024px of usable width. Open it in a full desktop window or connect an external display."
   },
   "common": {
     "save": "Save",

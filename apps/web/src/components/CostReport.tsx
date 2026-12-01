@@ -164,7 +164,7 @@ export default function CostReport({ open, onClose }: Props) {
               {t("modals:reports.exportCsv")}
             </a>
             <Tooltip content={t("common.close")}>
-              <button className="icon-btn" onClick={onClose}>
+              <button className="icon-btn" onClick={onClose} aria-label={t("common.close")}>
                 ✕
               </button>
             </Tooltip>

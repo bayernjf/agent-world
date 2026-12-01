@@ -44,7 +44,8 @@
     "diffEdgesRemoved": "删除连线（{{n}}）",
     "diffTriggersChanged": "触发器配置已变更",
     "diffVariablesChanged": "全局变量已变更",
-    "diffPosition": "画布位置"
+    "diffPosition": "画布位置",
+    "loadFailed": "版本加载失败"
   },
   "commandPalette": {
     "ariaLabel": "命令面板",
@@ -356,6 +357,8 @@
   },
   "calendar": {
     "title": "内容日历",
+    "previousMonth": "上个月",
+    "nextMonth": "下个月",
     "addTitle": "添加排期",
     "editTitle": "编辑排期",
     "planTitle": "标题",

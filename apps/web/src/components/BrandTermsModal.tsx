@@ -58,7 +58,7 @@ export default function BrandTermsModal({ open, onClose }: Props) {
         <div className="modal__header">
           <h2>{t("modals:brandTerms.title")}</h2>
           <Tooltip content={t("common.close")}>
-            <button className="icon-btn" onClick={onClose}>
+            <button className="icon-btn" onClick={onClose} aria-label={t("common.close")}>
               ✕
             </button>
           </Tooltip>

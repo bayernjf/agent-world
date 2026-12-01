@@ -312,6 +312,14 @@ export default function App() {
         <Onboarding onCreate={createGraph} />
       )}
       <div className="app">
+        <a className="skip-link" href="#main-stage">
+          {t("common:app.skipToContent")}
+        </a>
+        <main className="desktop-gate">
+          <Logo />
+          <h1>{t("common:app.desktopOnlyTitle")}</h1>
+          <p>{t("common:app.desktopOnlyDesc")}</p>
+        </main>
         <AppHud
           t={t}
           graph={graph}
@@ -371,7 +379,7 @@ export default function App() {
             readOnly={isViewer}
           />
 
-          <main className="stage" data-tour="workspace:stage">
+          <main className="stage" id="main-stage" tabIndex={-1} data-tour="workspace:stage">
             <div className="canvas-toolbar-row" data-tour="workspace:toolbar">
               <CanvasToolbar onError={showError} />
             </div>
@@ -412,6 +420,13 @@ export default function App() {
             <button
               className={`stage__control-toggle ${controlCollapsed ? "is-collapsed" : ""}`}
               onClick={() => setControlCollapsed((v) => !v)}
+              aria-label={
+                controlCollapsed
+                  ? t("common:app.expandControl")
+                  : t("common:app.collapseControl")
+              }
+              aria-expanded={!controlCollapsed}
+              aria-controls="control-panel"
               title={
                 controlCollapsed
                   ? t("common:app.expandControl")
@@ -428,6 +443,13 @@ export default function App() {
                   : { right: `${inspectorWidth}px` }
               }
               onClick={() => setInspectorCollapsed((v) => !v)}
+              aria-label={
+                inspectorCollapsed
+                  ? t("common:app.expandInspector")
+                  : t("common:app.collapseInspector")
+              }
+              aria-expanded={!inspectorCollapsed}
+              aria-controls="inspector-panel"
               title={
                 inspectorCollapsed
                   ? t("common:app.expandInspector")
@@ -439,6 +461,7 @@ export default function App() {
             <Minimap />
             <div
               className={`inspector-slot ${inspectorCollapsed ? "inspector-slot--hidden" : ""}`}
+              id="inspector-panel"
               data-tour="inspector:panel"
               style={
                 {

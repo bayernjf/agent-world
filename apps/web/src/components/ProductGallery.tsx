@@ -207,7 +207,7 @@ export default function ProductGallery({ open, onClose }: Props) {
               </button>
             </div>
             <Tooltip content={t("common.close")}>
-              <button className="icon-btn" onClick={onClose}>
+              <button className="icon-btn" onClick={onClose} aria-label={t("common.close")}>
                 ✕
               </button>
             </Tooltip>

@@ -84,16 +84,16 @@ export default function CalendarView({ open, onClose }: Props) {
         <div className="modal__header">
           <h2>{t("modals:calendar.title")}</h2>
           <div className="calendar-nav">
-            <button className="icon-btn" onClick={() => navMonth(-1)}>
+            <button className="icon-btn" onClick={() => navMonth(-1)} aria-label={t("modals:calendar.previousMonth")}>
               ‹
             </button>
             <span className="calendar-month">{monthLabel}</span>
-            <button className="icon-btn" onClick={() => navMonth(1)}>
+            <button className="icon-btn" onClick={() => navMonth(1)} aria-label={t("modals:calendar.nextMonth")}>
               ›
             </button>
           </div>
           <Tooltip content={t("common.close")}>
-            <button className="icon-btn" onClick={onClose}>
+            <button className="icon-btn" onClick={onClose} aria-label={t("common.close")}>
               ✕
             </button>
           </Tooltip>
@@ -203,7 +203,7 @@ function PlanDrawer({
         <div className="modal__header">
           <h2>{plan ? t("modals:calendar.editTitle") : t("modals:calendar.addTitle")}</h2>
           <Tooltip content={t("common.close")}>
-            <button className="icon-btn" onClick={onClose}>
+            <button className="icon-btn" onClick={onClose} aria-label={t("common.close")}>
               ✕
             </button>
           </Tooltip>

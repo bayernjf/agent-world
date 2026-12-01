@@ -6,6 +6,8 @@ import { useRun, useVisibleRuntime, resumeRun } from "../store/run";
 import { api, type AppConfig } from "../lib/api";
 import { useTranslation } from "react-i18next";
 import { formatNumber } from "../i18n/utils";
+import { useConfirmAction } from "./useConfirmAction";
+import PromptDialog from "./PromptDialog";
 import Tooltip from "./Tooltip";
 
 interface Props {
@@ -87,6 +89,8 @@ export default function ControlPanel(props: Props) {
   const [meterMode, setMeterMode] = useState<MeterMode>(
     () => (localStorage.getItem("aw-meter-mode") as MeterMode) || "cost",
   );
+  const confirm = useConfirmAction();
+  const [editPromptOpen, setEditPromptOpen] = useState(false);
 
   useEffect(() => {
     api
@@ -121,7 +125,8 @@ export default function ControlPanel(props: Props) {
     budget > 0 ? Math.min(100, (runtime.totalCostUsd / budget) * 100) : 0;
 
   return (
-    <aside className="panel control">
+    <>
+      <aside className="panel control" id="control-panel" aria-label="Control panel">
       <div className="panel__bar">
         <span>{t("run:control.title")}</span>
         <span className={`led led--${runtime.status}`} />
@@ -130,7 +135,7 @@ export default function ControlPanel(props: Props) {
       <div className="control__body">
         <section>
           <div className="meter__head">
-            <h3 className="label">{t("run:control.power")}</h3>
+            <h2 className="label">{t("run:control.power")}</h2>
             {pricingConfigured && (
               <div className="seg">
                 <button
@@ -229,7 +234,7 @@ export default function ControlPanel(props: Props) {
         </section>
 
         <section>
-          <h3 className="label">{t("run:control.tools")}</h3>
+          <h2 className="label">{t("run:control.tools")}</h2>
           <div className="modes">
             {MODES.map((m) => (
               <button
@@ -245,7 +250,7 @@ export default function ControlPanel(props: Props) {
         </section>
 
         <section>
-          <h3 className="label">{t("run:control.status")}</h3>
+          <h2 className="label">{t("run:control.status")}</h2>
           {/* Compile/save status: default → muted text; error → diag highlight */}
           {errors.length === 0 && warnings.length === 0 && (
             <p className="note note--compact">
@@ -324,8 +329,10 @@ export default function ControlPanel(props: Props) {
                   <button
                     className="btn btn--warn"
                     onClick={() => {
-                      if (window.confirm(t("run:control.rejectConfirm")))
-                        resumeRun("reject");
+                      confirm.ask(
+                        { title: t("run:control.rejectConfirm"), danger: true },
+                        () => resumeRun("reject"),
+                      );
                     }}
                   >
                     {t("run:control.reject")}
@@ -344,22 +351,17 @@ export default function ControlPanel(props: Props) {
                   </button>
                   <button
                     className="btn"
-                    onClick={() => {
-                      const text = window.prompt(t("run:control.editPrompt"));
-                      if (text != null && runtime.haltedNodeId) {
-                        resumeRun("edit", undefined, {
-                          [runtime.haltedNodeId]: text,
-                        });
-                      }
-                    }}
+                    onClick={() => setEditPromptOpen(true)}
                   >
                     {t("run:control.editContinue")}
                   </button>
                   <button
                     className="btn btn--warn"
                     onClick={() => {
-                      if (window.confirm(t("run:control.rejectConfirm")))
-                        resumeRun("reject");
+                      confirm.ask(
+                        { title: t("run:control.rejectConfirm"), danger: true },
+                        () => resumeRun("reject"),
+                      );
                     }}
                   >
                     {t("run:control.reject")}
@@ -416,6 +418,20 @@ export default function ControlPanel(props: Props) {
           </button>
         </section>
       </div>
-    </aside>
+      </aside>
+      {confirm.dialog}
+      <PromptDialog
+        open={editPromptOpen}
+        title={t("run:control.editPrompt")}
+        confirmLabel={t("run:control.editContinue")}
+        onCancel={() => setEditPromptOpen(false)}
+        onConfirm={(text) => {
+          setEditPromptOpen(false);
+          if (runtime.haltedNodeId) {
+            resumeRun("edit", undefined, { [runtime.haltedNodeId]: text });
+          }
+        }}
+      />
+    </>
   );
 }

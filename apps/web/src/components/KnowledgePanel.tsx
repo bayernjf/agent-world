@@ -1,6 +1,9 @@
+import AsyncState from "./AsyncState";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { formatDateTime } from "../i18n/utils";
+import { useToast } from "../store/toast";
+import { useConfirmAction } from "./useConfirmAction";
 
 interface KnowledgeEntry {
   id: string;
@@ -26,6 +29,7 @@ export default function KnowledgePanel({ open, onClose }: Props) {
   const [newTitle, setNewTitle] = useState("");
   const [newContent, setNewContent] = useState("");
   const [newTags, setNewTags] = useState("");
+  const confirm = useConfirmAction();
 
   useEffect(() => {
     if (open) load();
@@ -81,26 +85,39 @@ export default function KnowledgePanel({ open, onClose }: Props) {
       setAdding(false);
       load();
     } catch (e) {
-      alert(t("modals:knowledge.addFailed", { message: (e as Error).message }));
+      useToast.getState().show(
+        t("modals:knowledge.addFailed", { message: (e as Error).message }),
+        { ttlMs: 6000 },
+      );
     }
   }
 
-  async function deleteEntry(id: string) {
-    if (!confirm(t("modals:knowledge.deleteConfirm"))) return;
+  async function deleteEntryConfirmed(id: string) {
     try {
       const res = await fetch(`/api/knowledge/${id}`, { method: "DELETE" });
       if (!res.ok) throw new Error(`${res.status}`);
       load();
     } catch (e) {
-      alert(t("modals:knowledge.deleteFailed", { message: (e as Error).message }));
+      useToast.getState().show(
+        t("modals:knowledge.deleteFailed", { message: (e as Error).message }),
+        { ttlMs: 6000 },
+      );
     }
+  }
+
+  function deleteEntry(id: string) {
+    confirm.ask(
+      { title: t("modals:knowledge.deleteConfirm"), danger: true },
+      () => void deleteEntryConfirmed(id),
+    );
   }
 
   if (!open) return null;
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      <div className="modal knowledge-panel" onClick={(e) => e.stopPropagation()}>
+    <>
+      <div className="modal-overlay" onClick={onClose}>
+        <div className="modal knowledge-panel" onClick={(e) => e.stopPropagation()}>
         <div className="modal__header">
           <h2>{t("modals:knowledge.title")}</h2>
           <button className="btn btn--ghost btn--sm" onClick={onClose}>{t("common.close")}</button>
@@ -160,9 +177,11 @@ export default function KnowledgePanel({ open, onClose }: Props) {
 
         <div className="knowledge-panel__list">
           {entries.length === 0 && (
-            <p className="muted" style={{ textAlign: "center", padding: "var(--space-10)" }}>
-              {query ? t("modals:knowledge.emptySearch") : t("modals:knowledge.empty")}
-            </p>
+            <AsyncState
+              kind="empty"
+              compact
+              title={query ? t("modals:knowledge.emptySearch") : t("modals:knowledge.empty")}
+            />
           )}
           {entries.map((entry) => (
             <div key={entry.id} className="knowledge-item">
@@ -182,6 +201,8 @@ export default function KnowledgePanel({ open, onClose }: Props) {
           ))}
         </div>
       </div>
-    </div>
+      </div>
+      {confirm.dialog}
+    </>
   );
 }

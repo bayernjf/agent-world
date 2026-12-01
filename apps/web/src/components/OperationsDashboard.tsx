@@ -165,7 +165,7 @@ export default function OperationsDashboard({
               {t("modals:operations.refresh")}
             </button>
             <Tooltip content={t("common.close")}>
-              <button className="icon-btn" onClick={onClose}>
+              <button className="icon-btn" onClick={onClose} aria-label={t("common.close")}>
                 ✕
               </button>
             </Tooltip>

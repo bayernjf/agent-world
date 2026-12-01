@@ -1,15 +1,17 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
 import { formatDate } from "../i18n/utils";
 import type { Me } from "./UserMenu";
+import Dialog from "./Dialog";
 
 interface Props {
   open: boolean;
   me: Me | null;
   onClose: () => void;
+  returnFocusRef?: RefObject<HTMLElement | null>;
 }
 
-export default function AccountDialog({ open, me, onClose }: Props) {
+export default function AccountDialog({ open, me, onClose, returnFocusRef }: Props) {
   const { t } = useTranslation();
   const [current, setCurrent] = useState("");
   const [next, setNext] = useState("");
@@ -27,17 +29,6 @@ export default function AccountDialog({ open, me, onClose }: Props) {
       setOk(false);
     }
   }, [open]);
-
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
-
-  if (!open) return null;
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -75,15 +66,20 @@ export default function AccountDialog({ open, me, onClose }: Props) {
     : "";
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
-      <div className="modal account-modal" onClick={(e) => e.stopPropagation()}>
-        <div className="modal__header">
-          <h2>{t("auth:account.title")}</h2>
-          <button className="icon-btn" onClick={onClose} aria-label={t("common.close")}>
-            ✕
-          </button>
-        </div>
-        <div className="modal__body">
+    <Dialog
+      open={open}
+      onClose={onClose}
+      returnFocusRef={returnFocusRef}
+      className="modal account-modal"
+      ariaLabel={t("auth:account.title")}
+    >
+      <div className="modal__header">
+        <h2>{t("auth:account.title")}</h2>
+        <button className="icon-btn" onClick={onClose} aria-label={t("common.close")}>
+          ✕
+        </button>
+      </div>
+      <div className="modal__body">
           <div className="account-info">
             <div className="account-info__avatar">
               {me?.email ? me.email[0]!.toUpperCase() : "?"}
@@ -135,8 +131,7 @@ export default function AccountDialog({ open, me, onClose }: Props) {
               {busy ? t("auth:account.submitting") : t("auth:account.submit")}
             </button>
           </form>
-        </div>
       </div>
-    </div>
+    </Dialog>
   );
 }
