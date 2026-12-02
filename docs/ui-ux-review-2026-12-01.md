@@ -108,3 +108,17 @@
   - `pnpm lint` 退出 0、58 warnings（既有 hook dependency warnings）。
   - 运行时与 axe 未重跑；本轮为弹窗容器与组件内部状态，均有组件测试覆盖。
 - 未完成：`FormConnectorModal`、`UpgradeGate`、`ReviewQueue`、`AnnouncementBell`、`InvoiceList`、`BrandTermsModal`、`ProductLibrary`、`RunHistory`、`GlossaryModal`、`AnnouncementManager`、`TemplateFieldDialog`、`TriggersPanel` 仍为手写 backdrop，留待 AW-01 延续。
+
+### AW-07 剩余手写弹窗收口（第四轮）
+
+- `RunHistory`、`TriggersPanel`、`AnnouncementManager`、`BrandTermsModal`、`ProductLibrary`、`ReviewQueue`，以及 `AnnouncementBell` 的两个真实浮层（公告详情、critical 强制确认）全部迁移到 `Dialog`；`AnnouncementBell` 的 critical 弹窗使用 `closeOnBackdrop={false}` + `closeOnEscape={false}`，只保留“我已知晓”出口。
+- `Dialog` 补齐三个透传口：`panelRef`、`onKeyDown`、`testId`，分别服务 `ReviewQueue` 的面板聚焦与快捷键所有权、`UpgradeGate` 既有测试契约。`ReviewQueue` 保留 panel 级快捷键拦截，但删除重复的 Escape 分支，交给 dialog stack 判断最上层。
+- 静默失败收口：`BrandTermsModal`、`ProductLibrary` 的 `catch { /* ignore */ }` 与 `AnnouncementManager` 的 `fetch(...).catch(() => undefined)` 改为清空数据 + `loadError` + `AsyncState` 错误态和“刷新”；`TriggersPanel` 将加载失败从动作失败中拆出为独立 `loadError`。
+- i18n：`brandTerms.loading/loadFailed/deleteFailed`、`productLibrary.loading/loadFailed/deleteFailed`、`triggers.loading`、`announcements.manager.loading/loadFailed` 中英文补齐。
+- 验证：
+  - `pnpm -C apps/web typecheck` 通过。
+  - `pnpm -C apps/web test`：114 文件 / 2078 测试通过（新增 BrandTermsModal、ProductLibrary、AnnouncementManager 失败/重试 4 例）。
+  - `pnpm -C apps/web build` 通过，保留既有 >500kB chunk 警告。
+  - `pnpm lint` 退出 0、57 warnings（既有 hook dependency warnings）。
+  - 运行时与 axe 未重跑；本轮为容器替换与内部状态，均有组件测试覆盖。
+- 至此 `apps/web/src` 内已无手写 `.modal-backdrop`；弹窗统一由 `Dialog` 承担 Escape、背景关闭、焦点陷阱、滚动锁与叠层顺序。
