@@ -44,7 +44,8 @@
     "diffEdgesRemoved": "删除连线（{{n}}）",
     "diffTriggersChanged": "触发器配置已变更",
     "diffVariablesChanged": "全局变量已变更",
-    "diffPosition": "画布位置"
+    "diffPosition": "画布位置",
+    "loadFailed": "版本加载失败"
   },
   "commandPalette": {
     "ariaLabel": "命令面板",
@@ -220,7 +221,8 @@
     "avgRework": "平均返工",
     "avgDuration": "平均耗时",
     "avgScore": "平均质量",
-    "loading": "加载中…"
+    "loading": "加载中…",
+    "loadFailed": "报表加载失败"
   },
   "costReport": {
     "title": "成本报表",
@@ -276,7 +278,10 @@
     "empty": "暂无品牌词，先在下方添加。",
     "termPlaceholder": "品牌词，如 显瘦",
     "notePlaceholder": "备注（可选）",
-    "addFailed": "添加失败"
+    "addFailed": "添加失败",
+    "loading": "正在加载品牌词…",
+    "loadFailed": "品牌词加载失败",
+    "deleteFailed": "删除品牌词失败"
   },
   "productLibrary": {
     "title": "商品库",
@@ -303,7 +308,10 @@
     "importCsv": "导入 CSV",
     "importResult": "导入 {{imported}} 条，失败 {{failed}} 条{{errors}}",
     "addFailed": "添加失败",
-    "importFailed": "导入失败"
+    "importFailed": "导入失败",
+    "loading": "正在加载产品库…",
+    "loadFailed": "产品库加载失败",
+    "deleteFailed": "删除产品失败"
   },
   "brandAssets": {
     "title": "品牌素材库",
@@ -315,6 +323,9 @@
     "empty": "暂无素材，先在下方添加。",
     "delete": "删除",
     "addFailed": "添加失败",
+    "deleteFailed": "删除失败",
+    "loading": "加载中…",
+    "loadFailed": "品牌素材加载失败",
     "types": {
       "logo": "Logo",
       "image": "图片",
@@ -352,10 +363,13 @@
     "rowIndexHeader": "行",
     "inputLabel": "输入",
     "statusLabel": "状态",
-    "retry": "重跑"
+    "retry": "重跑",
+    "loadFailed": "批次加载失败"
   },
   "calendar": {
     "title": "内容日历",
+    "previousMonth": "上个月",
+    "nextMonth": "下个月",
     "addTitle": "添加排期",
     "editTitle": "编辑排期",
     "planTitle": "标题",
@@ -382,7 +396,9 @@
       "4": "四",
       "5": "五",
       "6": "六"
-    }
+    },
+    "loading": "加载中…",
+    "loadFailed": "内容日历加载失败"
   },
   "performance": {
     "title": "效果数据",
@@ -418,7 +434,8 @@
     "costUsd": "成本 (USD)",
     "costUsdPh": "成本 USD（如 0.123）",
     "costEmpty": "暂无内容成本，先在下方录入。",
-    "addCostFailed": "录入成本失败"
+    "addCostFailed": "录入成本失败",
+    "loadFailed": "业绩数据加载失败"
   },
   "operations": {
     "title": "运营工作台",
@@ -426,6 +443,8 @@
     "windowToday": "今日",
     "windowAll": "全部",
     "refresh": "刷新",
+    "loading": "加载中…",
+    "loadFailed": "运营数据加载失败",
     "generatedAt": "更新于 {{time}}",
     "summary": {
       "total": "总运行",
@@ -480,7 +499,8 @@
     "missingFields": "平台与目标地址不能为空",
     "addFailed": "新增渠道失败",
     "loading": "加载中…",
-    "empty": "暂无发布渠道，先在下方新增。"
+    "empty": "暂无发布渠道，先在下方新增。",
+    "loadFailed": "发布目标加载失败"
   },
   "knowledge": {
     "title": "知识库 / 档案室",
@@ -643,7 +663,8 @@
       "errRowsArray": "rows 必须是数组",
       "errRowsJson": "rows 必须是合法的 JSON 数组",
       "saveFailed": "保存失败"
-    }
+    },
+    "loading": "正在加载触发器…"
   },
   "modelAssign": {
     "title": "模型分配",
@@ -804,7 +825,6 @@
   },
   "userMenu": {
     "account": "账户",
-    "accountMenu": "账户菜单",
     "loggedInAs": "已登录：{{email}}",
     "profile": "个人中心",
     "admin": "管理",
@@ -891,7 +911,8 @@
     "gateFailed": "未过 {{score}}/10",
     "gateBelowBar": "低于质量线 {{bar}}",
     "gateMutatesHint": "目标厂房与质检站之间存在改写内容的节点，各分支判定的可比性受限。",
-    "gateFootnote": "「质检站判定」为各分支目标厂房下游最近质检站的最终结果，仅供参考，不参与自动推荐。"
+    "gateFootnote": "「质检站判定」为各分支目标厂房下游最近质检站的最终结果，仅供参考，不参与自动推荐。",
+    "loadFailed": "A/B 报告加载失败"
   },
   "runCompare": {
     "title": "运行对比",
@@ -964,6 +985,8 @@
     "openLink": "打开链接 ↗",
     "copy": "复制",
     "download": "下载",
-    "openImage": "打开原图"
+    "openImage": "打开原图",
+    "productsLoadFailed": "成品加载失败",
+    "runsLoadFailed": "运行记录加载失败"
   }
 }

@@ -6,6 +6,8 @@ import { api, type RunSummary } from "../lib/api";
 import { runStatusLabel } from "../lib/run-status";
 import RunTimelineView from "./RunTimelineView";
 import Tooltip from "./Tooltip";
+import AsyncState from "./AsyncState";
+import Dialog from "./Dialog";
 
 interface Props {
   open: boolean;
@@ -181,9 +183,11 @@ export default function RunHistory({ open, onClose, onOpen, onComparePrompt }: P
   const [stats, setStats] = useState<Record<string, RunStats>>({});
   const [rerunning, setRerunning] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState("");
+  const [loadError, setLoadError] = useState("");
 
   const load = () => {
     setLoading(true);
+    setLoadError("");
     api
       .listRuns({
         limit: pageSize,
@@ -195,6 +199,11 @@ export default function RunHistory({ open, onClose, onOpen, onComparePrompt }: P
       .then((d) => {
         setRuns(d.runs);
         setTotal(d.total);
+      })
+      .catch((error) => {
+        setRuns([]);
+        setTotal(0);
+        setLoadError((error as Error).message);
       })
       .finally(() => setLoading(false));
   };
@@ -295,11 +304,7 @@ export default function RunHistory({ open, onClose, onOpen, onComparePrompt }: P
   };
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
-      <div
-        className="modal modal--wide modal--tall"
-        onClick={(e) => e.stopPropagation()}
-      >
+    <Dialog open onClose={onClose} className="modal modal--wide modal--tall">
         <div className="modal__header">
           <h2>{t("run:history.title")}</h2>
           <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
@@ -309,7 +314,7 @@ export default function RunHistory({ open, onClose, onOpen, onComparePrompt }: P
                 : t("run:history.enterCompare")}
             </button>
             <Tooltip content={t("common.close")}>
-              <button className="icon-btn" onClick={onClose}>
+              <button className="icon-btn" onClick={onClose} aria-label={t("common.close")}>
                 ✕
               </button>
             </Tooltip>
@@ -364,6 +369,15 @@ export default function RunHistory({ open, onClose, onOpen, onComparePrompt }: P
         </div>
         <div className="modal__body runhistory-body">
           {errorMsg && <div className="runhistory-error">{errorMsg}</div>}
+          {loadError && (
+            <AsyncState
+              kind="error"
+              title={t("run:history.loadFailed")}
+              detail={loadError}
+              actionLabel={t("common.refresh")}
+              onAction={load}
+            />
+          )}
 
           {comparing ? (
             <CompareView
@@ -375,9 +389,11 @@ export default function RunHistory({ open, onClose, onOpen, onComparePrompt }: P
           ) : (
             <>
               <div className="runhistory-list">
-                {loading && <div className="note">{t("run:history.loading")}</div>}
-                {!loading && runs.length === 0 && (
-                  <div className="note">{t("run:history.empty")}</div>
+                {!loadError && loading && (
+                  <AsyncState kind="loading" title={t("run:history.loading")} />
+                )}
+                {!loadError && !loading && runs.length === 0 && (
+                  <AsyncState kind="empty" title={t("run:history.empty")} />
                 )}
                 {runs.map((r) => (
                   <Fragment key={r.id}>
@@ -556,7 +572,6 @@ export default function RunHistory({ open, onClose, onOpen, onComparePrompt }: P
             </>
           )}
         </div>
-      </div>
-    </div>
+    </Dialog>
   );
 }

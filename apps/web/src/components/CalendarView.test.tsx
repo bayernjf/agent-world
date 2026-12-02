@@ -189,4 +189,17 @@ describe("CalendarView", () => {
     fireEvent.click(document.querySelector(".modal-backdrop")!);
     expect(onClose).toHaveBeenCalled();
   });
+
+  describe("加载失败", () => {
+    it("显示错误与刷新入口，重试后恢复网格", async () => {
+      mockListPlans.mockRejectedValueOnce(new Error("boom")).mockResolvedValueOnce([mkPlan()]);
+      render(<CalendarView open onClose={vi.fn()} />);
+      await waitFor(() => expect(screen.getByRole("alert")).toBeInTheDocument());
+      expect(screen.getByText("内容日历加载失败")).toBeInTheDocument();
+      expect(screen.getByText("boom")).toBeInTheDocument();
+
+      fireEvent.click(screen.getByRole("button", { name: "刷新" }));
+      await waitFor(() => expect(screen.getByText("种草笔记")).toBeInTheDocument());
+    });
+  });
 });

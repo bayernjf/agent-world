@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import TemplatePicker, { TEMPLATE_LIST } from "./TemplatePicker";
 import TemplateFieldDialog from "./TemplateFieldDialog";
 import Tooltip from "./Tooltip";
+import Dialog from "./Dialog";
 import { useTemplateAlerts } from "./AnnouncementAlerts";
 
 interface Props {
@@ -22,31 +23,26 @@ export default function NewGraphDialog({ open, onClose, onPick }: Props) {
   const alerts = useTemplateAlerts();
 
   useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
-
-  useEffect(() => {
     if (!open) setPending(null);
   }, [open]);
 
-  if (!open) return null;
-
   return (
-    <div className="modal-backdrop" onClick={onClose}>
-      <div
+    <>
+      <Dialog
+        open={open}
+        onClose={onClose}
         className="modal"
         style={{ width: 640 }}
-        onClick={(e) => e.stopPropagation()}
+        ariaLabel={t("modals:newGraph.title")}
       >
         <div className="modal__header">
           <h2>{t("modals:newGraph.title")}</h2>
           <Tooltip content={t("common.close")}>
-            <button className="icon-btn" onClick={onClose}>
+            <button
+              className="icon-btn"
+              onClick={onClose}
+              aria-label={t("common.close")}
+            >
               ✕
             </button>
           </Tooltip>
@@ -67,7 +63,7 @@ export default function NewGraphDialog({ open, onClose, onPick }: Props) {
             }}
           />
         </div>
-      </div>
+      </Dialog>
 
       {pending && (
         <TemplateFieldDialog
@@ -80,6 +76,6 @@ export default function NewGraphDialog({ open, onClose, onPick }: Props) {
           }}
         />
       )}
-    </div>
+    </>
   );
 }

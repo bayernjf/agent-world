@@ -27,7 +27,7 @@ describe("GlossaryModal", () => {
 
     it("显示关闭按钮", () => {
       renderModal();
-      expect(screen.getByRole("button", { name: "✕" })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "关闭" })).toBeInTheDocument();
     });
 
     it("显示介绍文字", () => {
@@ -115,7 +115,7 @@ describe("GlossaryModal", () => {
   describe("关闭", () => {
     it("点击关闭按钮调用 onClose", () => {
       const { onClose } = renderModal();
-      fireEvent.click(screen.getByRole("button", { name: "✕" }));
+      fireEvent.click(screen.getByRole("button", { name: "关闭" }));
       expect(onClose).toHaveBeenCalledTimes(1);
     });
 

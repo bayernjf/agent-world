@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { useUpgradeGate, type QuotaMetric } from "../store/upgrade-gate";
+import Dialog from "./Dialog";
 
 interface UpgradeGateProps {
   /** Open Settings on the billing tab. */
@@ -56,13 +57,12 @@ export default function UpgradeGate({ onUpgrade, onUseCustomModel }: UpgradeGate
   const showCustomModel = block.metric !== "storage" && block.metric !== "concurrency";
 
   return (
-    <div className="modal-backdrop" onClick={close} data-testid="upgrade-gate">
-      <div
-        className="modal upgrade-gate__card"
-        role="dialog"
-        aria-modal="true"
-        onClick={(e) => e.stopPropagation()}
-      >
+    <Dialog
+      open
+      onClose={close}
+      className="modal upgrade-gate__card"
+      testId="upgrade-gate"
+    >
         <div className="modal__header">
           <h2>{t(inactive?.title ?? "billing:gate.title")}</h2>
           <button type="button" className="link" onClick={close} aria-label="close">
@@ -96,7 +96,6 @@ export default function UpgradeGate({ onUpgrade, onUseCustomModel }: UpgradeGate
             {t(inactive?.cta ?? "billing:gate.upgrade")}
           </button>
         </div>
-      </div>
-    </div>
+    </Dialog>
   );
 }

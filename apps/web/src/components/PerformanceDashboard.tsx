@@ -3,6 +3,8 @@ import { useTranslation } from "react-i18next";
 import { formatNumber } from "../i18n/utils";
 import { api, type ContentCostAggregate, type ContentMetric, type PerformanceAggregate } from "../lib/api";
 import Tooltip from "./Tooltip";
+import Dialog from "./Dialog";
+import AsyncState from "./AsyncState";
 
 interface Props {
   open: boolean;
@@ -34,6 +36,7 @@ export default function PerformanceDashboard({ open, onClose }: Props) {
   const [groupBy, setGroupBy] = useState("graph_id");
   const [csv, setCsv] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState("");
   const [form, setForm] = useState({
     platform: "",
     externalContentId: "",
@@ -48,24 +51,23 @@ export default function PerformanceDashboard({ open, onClose }: Props) {
   const [costForm, setCostForm] = useState({ platform: "", costUsd: "", gmv: "" });
 
   const load = useCallback(async () => {
+    setLoadError("");
     try {
       setMetrics(await api.listMetrics());
       setAggregates(await api.aggregatePerformance(groupBy));
       setContentCosts(await api.aggregateContentCosts(costGroupBy));
-    } catch {
-      /* ignore transient failures */
+    } catch (e) {
+      setMetrics([]);
+      setAggregates([]);
+      setContentCosts([]);
+      setLoadError(e instanceof Error ? e.message : t("modals:performance.loadFailed"));
     }
-  }, [groupBy, costGroupBy]);
+  }, [groupBy, costGroupBy, t]);
 
   useEffect(() => {
     if (!open) return;
     void load();
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open, onClose, load]);
+  }, [open, load]);
 
   const totals = useMemo(() => {
     const sum = (f: (m: ContentMetric) => number) => metrics.reduce((acc, m) => acc + f(m), 0);
@@ -129,12 +131,11 @@ export default function PerformanceDashboard({ open, onClose }: Props) {
   };
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
-      <div className="modal modal--wide" onClick={(e) => e.stopPropagation()}>
+    <Dialog open={open} onClose={onClose} className="modal modal--wide">
         <div className="modal__header">
           <h2>{t("modals:performance.title")}</h2>
           <Tooltip content={t("common.close")}>
-            <button className="icon-btn" onClick={onClose}>
+            <button className="icon-btn" onClick={onClose} aria-label={t("common.close")}>
               ✕
             </button>
           </Tooltip>
@@ -175,6 +176,16 @@ export default function PerformanceDashboard({ open, onClose }: Props) {
             </div>
           </div>
 
+          {loadError && (
+            <AsyncState
+              kind="error"
+              title={t("modals:performance.loadFailed")}
+              detail={loadError}
+              actionLabel={t("common.refresh")}
+              onAction={() => void load()}
+            />
+          )}
+
           <div className="perf-toolbar">
             <label className="field field--inline">
               <span>{t("modals:performance.groupBy")}</span>
@@ -201,7 +212,7 @@ export default function PerformanceDashboard({ open, onClose }: Props) {
               </tr>
             </thead>
             <tbody>
-              {aggregates.length === 0 && (
+              {!loadError && aggregates.length === 0 && (
                 <tr>
                   <td colSpan={7} className="muted">
                     {t("modals:performance.empty")}
@@ -245,7 +256,7 @@ export default function PerformanceDashboard({ open, onClose }: Props) {
                 </tr>
               </thead>
               <tbody>
-                {contentCosts.length === 0 && (
+                {!loadError && contentCosts.length === 0 && (
                   <tr>
                     <td colSpan={4} className="muted">
                       {t("modals:performance.costEmpty")}
@@ -311,7 +322,6 @@ export default function PerformanceDashboard({ open, onClose }: Props) {
 
           {error && <div className="error-text">{error}</div>}
         </div>
-      </div>
-    </div>
+    </Dialog>
   );
 }

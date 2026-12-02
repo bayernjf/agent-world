@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import Tooltip from "./Tooltip";
+import Dialog from "./Dialog";
 
 interface Props {
   open: boolean;
@@ -74,16 +75,17 @@ export default function VariablesModal({
   };
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
-      <div
-        className="modal"
-        style={{ width: 560 }}
-        onClick={(e) => e.stopPropagation()}
-      >
+    <Dialog
+      open={open}
+      onClose={onClose}
+      className="modal"
+      style={{ width: 560 }}
+      ariaLabel={t("modals:variables.title")}
+    >
         <div className="modal__header">
           <h2>{t("modals:variables.title")}</h2>
           <Tooltip content={t("common.close")}>
-            <button className="icon-btn" onClick={onClose}>
+            <button className="icon-btn" onClick={onClose} aria-label={t("common.close")}>
               ✕
             </button>
           </Tooltip>
@@ -138,7 +140,6 @@ export default function VariablesModal({
             {t("common.save")}
           </button>
         </div>
-      </div>
-    </div>
+    </Dialog>
   );
 }

@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { api, type EvalReport as Report } from "../lib/api";
 import Tooltip from "./Tooltip";
+import Dialog from "./Dialog";
+import AsyncState from "./AsyncState";
 
 interface Props {
   open: boolean;
@@ -47,13 +49,18 @@ export default function EvalReport({ open, onClose, graphId }: Props) {
   const [range, setRange] = useState<Range>("30d");
   const [report, setReport] = useState<Report | null>(null);
   const [loading, setLoading] = useState(false);
+  const [loadError, setLoadError] = useState("");
 
   const load = useCallback(
     async (r: Range) => {
       setLoading(true);
+      setLoadError("");
       try {
         const bounds = rangeToBounds(r);
         setReport(await api.evalReport({ graphId, ...bounds }));
+      } catch (error) {
+        setReport(null);
+        setLoadError((error as Error).message);
       } finally {
         setLoading(false);
       }
@@ -64,15 +71,6 @@ export default function EvalReport({ open, onClose, graphId }: Props) {
   useEffect(() => {
     if (open) void load(range);
   }, [open, range, load]);
-
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
 
   const maxPass = useMemo(
     () =>
@@ -104,8 +102,7 @@ export default function EvalReport({ open, onClose, graphId }: Props) {
   })();
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
-      <div className="modal modal--wide" onClick={(e) => e.stopPropagation()}>
+    <Dialog open={open} onClose={onClose} className="modal modal--wide">
         <div className="modal__header">
           <h2>{t("modals:evalReport.title")}</h2>
           <div style={{ display: "flex", gap: 8 }}>
@@ -124,7 +121,7 @@ export default function EvalReport({ open, onClose, graphId }: Props) {
               {t("modals:reports.exportCsv")}
             </a>
             <Tooltip content={t("common.close")}>
-              <button className="icon-btn" onClick={onClose}>
+              <button className="icon-btn" onClick={onClose} aria-label={t("common.close")}>
                 ✕
               </button>
             </Tooltip>
@@ -132,13 +129,19 @@ export default function EvalReport({ open, onClose, graphId }: Props) {
         </div>
 
         <div className="modal__body">
-          {loading || !report || !totals ? (
-            <p
-              className="muted"
-              style={{ textAlign: "center", padding: "var(--space-10) 0" }}
-            >
-              {loading ? t("modals:reports.loading") : t("common.empty")}
-            </p>
+          {loadError ? (
+            <AsyncState
+              kind="error"
+              title={t("modals:reports.loadFailed")}
+              detail={loadError}
+              actionLabel={t("common.refresh")}
+              onAction={() => void load(range)}
+            />
+          ) : loading || !report || !totals ? (
+            <AsyncState
+              kind={loading ? "loading" : "empty"}
+              title={loading ? t("modals:reports.loading") : t("common.empty")}
+            />
           ) : (
             <>
               <div className="cost-stats">
@@ -320,7 +323,6 @@ export default function EvalReport({ open, onClose, graphId }: Props) {
             </>
           )}
         </div>
-      </div>
-    </div>
+    </Dialog>
   );
 }

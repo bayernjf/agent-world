@@ -42,6 +42,33 @@ beforeEach(() => {
   vi.restoreAllMocks();
 });
 
+describe("AnnouncementManager async state (AW-07)", () => {
+  it("列表加载失败时显示错误态而不是空态", async () => {
+    global.fetch = vi.fn().mockRejectedValue(new Error("网络错误"));
+    render(<AnnouncementManager open onClose={vi.fn()} onChanged={vi.fn()} />);
+    await waitFor(() => expect(screen.getByText("网络错误")).toBeInTheDocument());
+    expect(document.querySelector(".announcements__empty")).toBeNull();
+    expect(document.querySelector(".async-state--error")).not.toBeNull();
+  });
+
+  it("网络失败后点刷新可以恢复列表", async () => {
+    const calls: string[] = [];
+    global.fetch = vi.fn()
+      .mockRejectedValueOnce(new Error("网络错误"))
+      .mockImplementation((url: string) => {
+        calls.push(url);
+        return Promise.resolve({
+          ok: true,
+          json: () => Promise.resolve({ items: [baseItem({ id: "a9", titleZh: "恢复公告", titleEn: "Back" })] }),
+        } as any);
+      });
+    render(<AnnouncementManager open onClose={vi.fn()} onChanged={vi.fn()} />);
+    await waitFor(() => expect(screen.getByText("网络错误")).toBeInTheDocument());
+    fireEvent.click(screen.getByText("刷新"));
+    await waitFor(() => expect(screen.getByText(/恢复公告/)).toBeInTheDocument());
+  });
+});
+
 describe("AnnouncementManager target form (P3)", () => {
   it("labels targeted rows in the list and leaves global rows bare", async () => {
     mockFetch([

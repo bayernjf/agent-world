@@ -21,6 +21,7 @@ export default function UserMenu() {
   const [adminOpen, setAdminOpen] = useState(false);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
+  const chipRef = useRef<HTMLButtonElement>(null);
 
   const isDemo = me?.isDemo === true;
 
@@ -57,9 +58,9 @@ export default function UserMenu() {
         }
       >
         <button
+          ref={chipRef}
           className="chip user-menu__chip"
           onClick={() => setOpen((v) => !v)}
-          aria-label={t("modals:userMenu.accountMenu")}
         >
           <span className="user-menu__avatar">{initial}</span>
           {t("modals:userMenu.account")}
@@ -128,8 +129,18 @@ export default function UserMenu() {
           )}
         </div>
       )}
-      <AccountDialog open={accountOpen} me={me} onClose={() => setAccountOpen(false)} />
-      <AdminPanel open={adminOpen} me={me} onClose={() => setAdminOpen(false)} />
+      <AccountDialog
+        open={accountOpen}
+        me={me}
+        onClose={() => setAccountOpen(false)}
+        returnFocusRef={chipRef}
+      />
+      <AdminPanel
+        open={adminOpen}
+        me={me}
+        onClose={() => setAdminOpen(false)}
+        returnFocusRef={chipRef}
+      />
       <FeedbackModal open={feedbackOpen} onClose={() => setFeedbackOpen(false)} />
     </div>
   );

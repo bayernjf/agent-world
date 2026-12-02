@@ -84,7 +84,7 @@ describe("EvalReport", () => {
 
     it("显示关闭按钮", async () => {
       await renderAndWait();
-      expect(screen.getByRole("button", { name: "✕" })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "关闭" })).toBeInTheDocument();
     });
 
     it("显示时间范围选择按钮（近7天/近30天/全部）", async () => {
@@ -122,6 +122,16 @@ describe("EvalReport", () => {
       mockEvalReport.mockReturnValue(new Promise(() => {}));
       renderModal();
       expect(screen.getByText("加载中…")).toBeInTheDocument();
+    });
+
+    it("加载失败显示错误并可重试", async () => {
+      const mock = mockEvalReport;
+      mock.mockRejectedValueOnce(new Error("boom")).mockResolvedValueOnce(sampleReport);
+      renderModal();
+      expect(await screen.findByText("报表加载失败")).toBeInTheDocument();
+      expect(screen.getByText("boom")).toBeInTheDocument();
+      fireEvent.click(screen.getByRole("button", { name: "刷新" }));
+      await waitFor(() => expect(screen.getByText("运行次数")).toBeInTheDocument());
     });
 
     it("无数据时显示'暂无数据'", async () => {
@@ -239,7 +249,7 @@ describe("EvalReport", () => {
   describe("关闭", () => {
     it("点击关闭按钮调用 onClose", async () => {
       const { onClose } = await renderAndWait();
-      fireEvent.click(screen.getByRole("button", { name: "✕" }));
+      fireEvent.click(screen.getByRole("button", { name: "关闭" }));
       expect(onClose).toHaveBeenCalledTimes(1);
     });
 

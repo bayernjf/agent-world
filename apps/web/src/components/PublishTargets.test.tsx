@@ -60,12 +60,22 @@ describe("PublishTargets", () => {
     expect(mockList).not.toHaveBeenCalled();
   });
 
-  it("renders title and column headers", async () => {
+  it("renders title and column headers when data is present", async () => {
+    mockList.mockResolvedValue([mkTarget()]);
     await renderTargets();
     expect(screen.getByText("发布渠道")).toBeInTheDocument();
     for (const h of ["平台", "名称", "渠道类型", "目标地址"]) {
       expect(screen.getAllByText(h).length).toBeGreaterThan(0);
     }
+  });
+
+  it("shows an error state with retry when loading fails", async () => {
+    mockList.mockRejectedValueOnce(new Error("boom")).mockResolvedValueOnce([]);
+    render(<PublishTargets open onClose={vi.fn()} />);
+    expect(await screen.findByText("发布目标加载失败")).toBeInTheDocument();
+    expect(screen.getByText("boom")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "刷新" }));
+    await waitFor(() => expect(screen.getByText("暂无发布渠道，先在下方新增。")).toBeInTheDocument());
   });
 
   it("shows a loading row while fetching", () => {

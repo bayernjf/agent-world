@@ -3,6 +3,9 @@ import { useTranslation } from "react-i18next";
 import { formatDateTime } from "../i18n/utils";
 import type { Graph } from "@agent-world/core";
 import { TemplatePreview } from "./TemplatePicker";
+import { useToast } from "../store/toast";
+import { useConfirmAction } from "./useConfirmAction";
+import AsyncState from "./AsyncState";
 import {
   diffGraphs,
   diffText,
@@ -42,6 +45,7 @@ export default function VersionPanel({ open, graphId, graphName, onClose, onRest
   const [latestRunHash, setLatestRunHash] = useState<string | null>(null);
   const [currentHash, setCurrentHash] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [loadError, setLoadError] = useState("");
   const [newName, setNewName] = useState("");
   const [newNote, setNewNote] = useState("");
   const [saving, setSaving] = useState(false);
@@ -57,6 +61,7 @@ export default function VersionPanel({ open, graphId, graphName, onClose, onRest
     nameById: Map<string, string>;
   } | null>(null);
   const [diffLoading, setDiffLoading] = useState(false);
+  const confirm = useConfirmAction();
 
   useEffect(() => {
     if (open && graphId) load();
@@ -64,16 +69,19 @@ export default function VersionPanel({ open, graphId, graphName, onClose, onRest
 
   async function load() {
     setLoading(true);
+    setLoadError("");
     try {
       const res = await fetch(`/api/graphs/${graphId}/versions`);
+      if (!res.ok) throw new Error(t("errors:api.requestFailed", { status: res.status }));
       const data = (await res.json()) as VersionsResponse;
       setVersions(data.versions ?? []);
       setLatestRunHash(data.latestRunHash ?? null);
       setCurrentHash(data.currentHash ?? null);
-    } catch {
+    } catch (error) {
       setVersions([]);
       setLatestRunHash(null);
       setCurrentHash(null);
+      setLoadError((error as Error).message);
     } finally {
       setLoading(false);
     }
@@ -97,32 +105,53 @@ export default function VersionPanel({ open, graphId, graphName, onClose, onRest
       setNewNote("");
       load();
     } catch (e) {
-      alert(t("modals:versionPanel.saveFailed", { message: (e as Error).message }));
+      useToast.getState().show(
+        t("modals:versionPanel.saveFailed", { message: (e as Error).message }),
+        { ttlMs: 6000 },
+      );
     } finally {
       setSaving(false);
     }
   }
 
-  async function restoreVersion(id: string) {
-    if (!confirm(t("modals:versionPanel.restoreConfirm"))) return;
+  async function restoreVersionConfirmed(id: string) {
     try {
       const res = await fetch(`/api/graphs/${graphId}/versions/${id}/restore`, { method: "POST" });
       if (!res.ok) throw new Error(t("modals:versionPanel.restoreError"));
       onRestored();
       onClose();
     } catch (e) {
-      alert(t("modals:versionPanel.restoreFailed", { message: (e as Error).message }));
+      useToast.getState().show(
+        t("modals:versionPanel.restoreFailed", { message: (e as Error).message }),
+        { ttlMs: 6000 },
+      );
     }
   }
 
-  async function deleteVersion(id: string) {
-    if (!confirm(t("modals:versionPanel.deleteConfirm"))) return;
+  function restoreVersion(id: string) {
+    confirm.ask(
+      { title: t("modals:versionPanel.restoreConfirm"), danger: true },
+      () => void restoreVersionConfirmed(id),
+    );
+  }
+
+  async function deleteVersionConfirmed(id: string) {
     try {
       await fetch(`/api/graphs/${graphId}/versions/${id}`, { method: "DELETE" });
       load();
     } catch (e) {
-      alert(t("modals:versionPanel.deleteFailed", { message: (e as Error).message }));
+      useToast.getState().show(
+        t("modals:versionPanel.deleteFailed", { message: (e as Error).message }),
+        { ttlMs: 6000 },
+      );
     }
+  }
+
+  function deleteVersion(id: string) {
+    confirm.ask(
+      { title: t("modals:versionPanel.deleteConfirm"), danger: true },
+      () => void deleteVersionConfirmed(id),
+    );
   }
 
   /** Load a version's full snapshot for the preview overlay (read-only). */
@@ -133,7 +162,7 @@ export default function VersionPanel({ open, graphId, graphName, onClose, onRest
       const data = (await res.json()) as { name: string; snapshot: Graph };
       setPreview({ name: data.name, graph: data.snapshot });
     } catch {
-      alert(t("modals:versionPanel.previewFailed"));
+      useToast.getState().show(t("modals:versionPanel.previewFailed"), { ttlMs: 6000 });
     } finally {
       setPreviewLoading(false);
     }
@@ -186,7 +215,7 @@ export default function VersionPanel({ open, graphId, graphName, onClose, onRest
         nameById,
       });
     } catch {
-      alert(t("modals:versionPanel.diffFailed"));
+      useToast.getState().show(t("modals:versionPanel.diffFailed"), { ttlMs: 6000 });
     } finally {
       setDiffLoading(false);
     }
@@ -213,8 +242,9 @@ export default function VersionPanel({ open, graphId, graphName, onClose, onRest
     : "";
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      <div className="modal version-panel" onClick={(e) => e.stopPropagation()}>
+    <>
+      <div className="modal-overlay" onClick={onClose}>
+        <div className="modal version-panel" onClick={(e) => e.stopPropagation()}>
         <div className="modal__header">
           <h2>{t("modals:versionPanel.title", { name: graphName })}</h2>
           <div className="version-panel__header-actions">
@@ -260,17 +290,25 @@ export default function VersionPanel({ open, graphId, graphName, onClose, onRest
                 : t("modals:versionPanel.compareHint")}
             </p>
           )}
-          {loading && (
-            <p className="muted" style={{ textAlign: "center", padding: "var(--space-5)" }}>
-              {t("common.loading")}
-            </p>
+          {loadError && (
+            <AsyncState
+              kind="error"
+              title={t("modals:versionPanel.loadFailed")}
+              detail={loadError}
+              actionLabel={t("common.refresh")}
+              onAction={() => void load()}
+            />
           )}
-          {!loading && versions.length === 0 && (
-            <p className="muted" style={{ textAlign: "center", padding: "var(--space-10)" }}>
-              {t("modals:versionPanel.empty", {
+          {!loadError && loading && (
+            <AsyncState kind="loading" title={t("common.loading")} />
+          )}
+          {!loadError && !loading && versions.length === 0 && (
+            <AsyncState
+              kind="empty"
+              title={t("modals:versionPanel.empty", {
                 button: t("modals:versionPanel.saveCurrent"),
               })}
-            </p>
+            />
           )}
           {versions.map((v) => (
             <div key={v.id} className="version-item">
@@ -469,7 +507,9 @@ export default function VersionPanel({ open, graphId, graphName, onClose, onRest
           </div>
         </div>
       )}
-    </div>
+      </div>
+      {confirm.dialog}
+    </>
   );
 }
 

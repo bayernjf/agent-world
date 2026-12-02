@@ -3,6 +3,8 @@ import { useTranslation } from "react-i18next";
 import { formatDateTime } from "../i18n/utils";
 import { api, type BatchJob } from "../lib/api";
 import Tooltip from "./Tooltip";
+import Dialog from "./Dialog";
+import AsyncState from "./AsyncState";
 
 interface Props {
   open: boolean;
@@ -20,15 +22,25 @@ export default function BatchManager({ open, onClose }: Props) {
   const [expanded, setExpanded] = useState<string | null>(null);
   const [detail, setDetail] = useState<BatchJob | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState("");
 
   const load = useCallback(async () => {
     try {
-      setBatches(await api.listBatches());
-      if (expanded) setDetail(await api.getBatch(expanded));
-    } catch {
-      /* ignore transient failures */
+      const list = await api.listBatches();
+      setBatches(list);
+      setLoadError("");
+      if (expanded) {
+        try {
+          setDetail(await api.getBatch(expanded));
+        } catch {
+          /* detail is secondary to the batch list */
+        }
+      }
+    } catch (e) {
+      setBatches([]);
+      setLoadError(e instanceof Error ? e.message : t("modals:batchManager.loadFailed"));
     }
-  }, [expanded]);
+  }, [expanded, t]);
 
   useEffect(() => {
     if (!open) return;
@@ -37,16 +49,9 @@ export default function BatchManager({ open, onClose }: Props) {
       .listGraphs()
       .then((g) => setGraphs(g.map((x) => ({ id: x.id, name: x.name }))))
       .catch((err) => console.error("list graphs failed", err));
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey);
     const timer = setInterval(() => void load(), 2000);
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      clearInterval(timer);
-    };
-  }, [open, onClose, load]);
+    return () => clearInterval(timer);
+  }, [open, load]);
 
   if (!open) return null;
 
@@ -77,12 +82,11 @@ export default function BatchManager({ open, onClose }: Props) {
   const itemStatusKey = (s: string) => t(`modals:batchManager.itemStatus.${s}`);
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
-      <div className="modal modal--wide" onClick={(e) => e.stopPropagation()}>
+    <Dialog open={open} onClose={onClose} className="modal modal--wide">
         <div className="modal__header">
           <h2>{t("modals:batchManager.title")}</h2>
           <Tooltip content={t("common.close")}>
-            <button className="icon-btn" onClick={onClose}>
+            <button className="icon-btn" onClick={onClose} aria-label={t("common.close")}>
               ✕
             </button>
           </Tooltip>
@@ -122,8 +126,18 @@ export default function BatchManager({ open, onClose }: Props) {
 
           {error && <div className="error-text">{error}</div>}
 
+          {loadError ? (
+            <AsyncState
+              kind="error"
+              title={t("modals:batchManager.loadFailed")}
+              detail={loadError}
+              actionLabel={t("common.refresh")}
+              onAction={() => void load()}
+            />
+          ) : batches.length === 0 ? (
+            <AsyncState kind="empty" title={t("modals:batchManager.empty")} />
+          ) : (
           <ul className="batch-list">
-            {batches.length === 0 && <li className="muted">{t("modals:batchManager.empty")}</li>}
             {batches.map((b) => (
               <li key={b.id} className="batch-row">
                 <button className="batch-row__head" onClick={() => setExpanded(expanded === b.id ? null : b.id)}>
@@ -171,8 +185,8 @@ export default function BatchManager({ open, onClose }: Props) {
               </li>
             ))}
           </ul>
+          )}
         </div>
-      </div>
-    </div>
+    </Dialog>
   );
 }

@@ -107,7 +107,7 @@ describe("ABReport", () => {
 
     it("显示关闭按钮", async () => {
       await renderAndWait();
-      expect(screen.getByRole("button", { name: "✕" })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "关闭" })).toBeInTheDocument();
     });
 
     it("显示实验组 ID", async () => {
@@ -320,6 +320,17 @@ describe("ABReport", () => {
     });
   });
 
+  it("shows a load error instead of the loading state", async () => {
+    mockAbReport.mockRejectedValue(new Error("boom"));
+    renderModal();
+    expect(await screen.findByText("A/B 报告加载失败")).toBeInTheDocument();
+    expect(screen.getByText("boom")).toBeInTheDocument();
+    const before = mockAbReport.mock.calls.length;
+    const retries = screen.getAllByRole("button", { name: "刷新" });
+    fireEvent.click(retries[retries.length - 1]);
+    await waitFor(() => expect(mockAbReport.mock.calls.length).toBeGreaterThan(before));
+  });
+
   describe("刷新", () => {
     it("点击刷新按钮调用 api.abReport", async () => {
       await renderAndWait();
@@ -349,7 +360,7 @@ describe("ABReport", () => {
   describe("关闭", () => {
     it("点击关闭按钮调用 onClose", async () => {
       const { onClose } = await renderAndWait();
-      fireEvent.click(screen.getByRole("button", { name: "✕" }));
+      fireEvent.click(screen.getByRole("button", { name: "关闭" }));
       expect(onClose).toHaveBeenCalledTimes(1);
     });
 

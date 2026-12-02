@@ -1,5 +1,6 @@
 import { render, screen, fireEvent, waitFor, cleanup } from "@testing-library/react";
 import RunCompare from "./RunCompare";
+import { useToast } from "../store/toast";
 
 const mockRuns = [
   { id: "run-1", graph_id: "graph-1", graph_name: "测试产线", status: "success", trigger: "manual", budget_usd: null, started_at: 1725000000000, ended_at: 1725000600000 },
@@ -251,7 +252,7 @@ describe("RunCompare", () => {
       });
     });
 
-    it("对比失败调用 alert", async () => {
+    it("对比失败显示错误提示", async () => {
       (global.fetch as any).mockImplementation((url: string) => {
         if (url.includes("/stats")) {
           return Promise.reject(new Error("获取统计失败"));
@@ -260,7 +261,7 @@ describe("RunCompare", () => {
       });
       fireEvent.click(screen.getByRole("button", { name: "开始对比" }));
       await waitFor(() => {
-        expect(alert).toHaveBeenCalledWith(expect.stringContaining("对比失败"));
+        expect(useToast.getState().toast?.message).toContain("对比失败");
       });
     });
   });

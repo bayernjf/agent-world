@@ -37,7 +37,9 @@
     "badgeGraph": "产线定向",
     "save": "保存",
     "saved": "已保存",
-    "cancel": "取消"
+    "cancel": "取消",
+    "loading": "正在加载公告…",
+    "loadFailed": "公告加载失败"
   },
   "alerts": {
     "templateBadge": "有公告",

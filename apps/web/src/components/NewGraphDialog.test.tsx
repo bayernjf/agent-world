@@ -94,7 +94,7 @@ describe("NewGraphDialog", () => {
 
     it("显示关闭按钮（✕）", () => {
       renderComponent();
-      expect(screen.getByRole("button", { name: "✕" })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "关闭" })).toBeInTheDocument();
     });
 
     it("有 modal-backdrop class", () => {
@@ -168,7 +168,7 @@ describe("NewGraphDialog", () => {
   describe("关闭", () => {
     it("点击关闭按钮调用 onClose", () => {
       const { onClose } = renderComponent();
-      fireEvent.click(screen.getByRole("button", { name: "✕" }));
+      fireEvent.click(screen.getByRole("button", { name: "关闭" }));
       expect(onClose).toHaveBeenCalledTimes(1);
     });
 

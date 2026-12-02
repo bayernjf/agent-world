@@ -95,7 +95,8 @@ async function renderAndWait(open = true, graphId = "g1") {
     await waitFor(() => {
       const hasTriggers = screen.queryAllByLabelText("启用").length > 0;
       const hasEmpty = screen.queryByText(/暂无触发器/) !== null;
-      expect(hasTriggers || hasEmpty).toBe(true);
+      const hasError = document.querySelector(".async-state--error") !== null;
+      expect(hasTriggers || hasEmpty || hasError).toBe(true);
     });
   }
   return result;
@@ -120,7 +121,7 @@ describe("TriggersPanel", () => {
 
     it("显示关闭按钮", async () => {
       await renderAndWait();
-      expect(screen.getByRole("button", { name: "✕" })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "关闭" })).toBeInTheDocument();
     });
 
     it("显示'添加触发器'按钮", async () => {
@@ -292,7 +293,7 @@ describe("TriggersPanel", () => {
   describe("关闭", () => {
     it("点击关闭按钮调用 onClose", async () => {
       const { onClose } = await renderAndWait();
-      fireEvent.click(screen.getByRole("button", { name: "✕" }));
+      fireEvent.click(screen.getByRole("button", { name: "关闭" }));
       expect(onClose).toHaveBeenCalledTimes(1);
     });
 

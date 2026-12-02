@@ -8,7 +8,10 @@ import {
 } from "../lib/api";
 import { reattachRun } from "../store/run";
 import { useToast } from "../store/toast";
+import { useConfirmAction } from "./useConfirmAction";
+import AsyncState from "./AsyncState";
 import Tooltip from "./Tooltip";
+import Dialog from "./Dialog";
 
 interface Props {
   open: boolean;
@@ -64,6 +67,7 @@ export default function ReviewQueue({ open, onClose, onOpenRun, onChanged }: Pro
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editText, setEditText] = useState("");
   const [busy, setBusy] = useState<string[]>([]);
+  const confirm = useConfirmAction();
   const panelRef = useRef<HTMLDivElement>(null);
 
   const load = useCallback(async () => {
@@ -152,11 +156,16 @@ export default function ReviewQueue({ open, onClose, onOpenRun, onChanged }: Pro
    *  row because the selection state they clear has not been applied yet. */
   const act = (action: ReviewAction, rows: PendingReview[] = targets) => {
     if (rows.length === 0) return;
+    const run = () => void decide(rows.map((r) => ({ runId: r.runId, action })));
     if (action === "reject" || action === "scrap") {
       const key = action === "reject" ? "reviews:confirm.reject" : "reviews:confirm.scrap";
-      if (!window.confirm(t(key, { n: rows.length }))) return;
+      confirm.ask(
+        { title: t(key, { n: rows.length }), danger: true },
+        run,
+      );
+      return;
     }
-    void decide(rows.map((r) => ({ runId: r.runId, action })));
+    run();
   };
 
   const approveSelected = () => void decide(targets.map(approveOf));
@@ -211,11 +220,7 @@ export default function ReviewQueue({ open, onClose, onOpenRun, onChanged }: Pro
   const onKeyDown = (e: React.KeyboardEvent) => {
     const modified = e.metaKey || e.ctrlKey || e.altKey;
     if (!modified) e.stopPropagation();
-    if (e.key === "Escape") {
-      e.preventDefault();
-      onClose();
-      return;
-    }
+    // Escape is handled by Dialog (top-of-stack only), so it is not repeated here.
     if (modified) return;
     const el = e.target as HTMLElement;
     if (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable) return;
@@ -242,15 +247,15 @@ export default function ReviewQueue({ open, onClose, onOpenRun, onChanged }: Pro
   if (!open) return null;
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
-      <div
+    <>
+      <Dialog
+        open
+        onClose={onClose}
         className="modal modal--wide modal--tall"
-        onClick={(e) => e.stopPropagation()}
+        ariaLabel={t("reviews:title")}
+        panelRef={panelRef}
+        initialFocusRef={panelRef}
         onKeyDown={onKeyDown}
-        role="dialog"
-        aria-label={t("reviews:title")}
-        tabIndex={-1}
-        ref={panelRef}
       >
         <div className="modal__header">
           <h2>{t("reviews:title")}</h2>
@@ -275,12 +280,19 @@ export default function ReviewQueue({ open, onClose, onOpenRun, onChanged }: Pro
         </div>
 
         <div className="modal__body reviewqueue__body">
-          {error && <div className="reviewqueue__error">{error}</div>}
-          {loading && reviews.length === 0 && (
-            <div className="note">{t("reviews:loading")}</div>
+          {error && (
+            <AsyncState
+              kind="error"
+              title={error}
+              actionLabel={t("reviews:refresh")}
+              onAction={() => void load()}
+            />
           )}
-          {!loading && reviews.length === 0 && (
-            <div className="note">{t("reviews:empty")}</div>
+          {!error && loading && reviews.length === 0 && (
+            <AsyncState kind="loading" title={t("reviews:loading")} />
+          )}
+          {!error && !loading && reviews.length === 0 && (
+            <AsyncState kind="empty" title={t("reviews:empty")} />
           )}
 
           <div className="reviewqueue__list">
@@ -489,7 +501,8 @@ export default function ReviewQueue({ open, onClose, onOpenRun, onChanged }: Pro
             </span>
           )}
         </div>
-      </div>
-    </div>
+      </Dialog>
+      {confirm.dialog}
+    </>
   );
 }

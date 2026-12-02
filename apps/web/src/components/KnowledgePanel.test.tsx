@@ -317,11 +317,11 @@ describe("KnowledgePanel", () => {
   });
 
   describe("删除知识", () => {
-    it("点击删除按钮调用 confirm", async () => {
+    it("点击删除按钮打开确认对话框", async () => {
       await renderAndWait();
       const deleteButtons = screen.getAllByRole("button", { name: "删除" });
       fireEvent.click(deleteButtons[0]);
-      expect(window.confirm).toHaveBeenCalledWith("确定删除这条知识吗？");
+      expect(screen.getByRole("dialog")).toHaveTextContent("确定删除这条知识吗？");
     });
 
     it("确认删除后调用 DELETE API", async () => {
@@ -329,6 +329,7 @@ describe("KnowledgePanel", () => {
       await renderAndWait();
       const deleteButtons = screen.getAllByRole("button", { name: "删除" });
       fireEvent.click(deleteButtons[0]);
+      fireEvent.click(screen.getByRole("button", { name: "确定" }));
       await waitFor(() => {
         expect(mockFetch).toHaveBeenCalledWith(
           "/api/knowledge/k1",
@@ -339,10 +340,10 @@ describe("KnowledgePanel", () => {
 
     it("取消删除不调用 DELETE API", async () => {
       const mockFetch = setupFetch();
-      (window.confirm as ReturnType<typeof vi.fn>).mockReturnValue(false);
       await renderAndWait();
       const deleteButtons = screen.getAllByRole("button", { name: "删除" });
       fireEvent.click(deleteButtons[0]);
+      fireEvent.click(screen.getByRole("button", { name: "取消" }));
       expect(mockFetch).not.toHaveBeenCalledWith(
         "/api/knowledge/k1",
         expect.objectContaining({ method: "DELETE" }),

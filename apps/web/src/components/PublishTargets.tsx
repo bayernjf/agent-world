@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { api, type PublishTarget } from "../lib/api";
 import Tooltip from "./Tooltip";
+import Dialog from "./Dialog";
+import AsyncState from "./AsyncState";
 
 interface Props {
   open: boolean;
@@ -14,28 +16,26 @@ export default function PublishTargets({ open, onClose }: Props) {
   const [targets, setTargets] = useState<PublishTarget[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState("");
   const [form, setForm] = useState({ platform: "", name: "", provider: "webhook", url: "", token: "", metricsSecret: "" });
 
   const load = useCallback(async () => {
     setLoading(true);
+    setLoadError("");
     try {
       setTargets(await api.listPublishTargets());
-    } catch {
-      /* ignore transient failures */
+    } catch (e) {
+      setTargets([]);
+      setLoadError(e instanceof Error ? e.message : t("modals:publishTargets.loadFailed"));
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     if (!open) return;
     void load();
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open, onClose, load]);
+  }, [open, load]);
 
   if (!open) return null;
 
@@ -67,17 +67,29 @@ export default function PublishTargets({ open, onClose }: Props) {
   };
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
-      <div className="modal modal--wide" onClick={(e) => e.stopPropagation()}>
+    <Dialog open={open} onClose={onClose} className="modal modal--wide">
         <div className="modal__header">
           <h2>{t("modals:publishTargets.title")}</h2>
           <Tooltip content={t("common.close")}>
-            <button className="icon-btn" onClick={onClose}>✕</button>
+            <button className="icon-btn" onClick={onClose} aria-label={t("common.close")}>✕</button>
           </Tooltip>
         </div>
         <div className="modal__body">
           <p className="muted">{t("modals:publishTargets.hint")}</p>
 
+          {loadError ? (
+            <AsyncState
+              kind="error"
+              title={t("modals:publishTargets.loadFailed")}
+              detail={loadError}
+              actionLabel={t("common.refresh")}
+              onAction={() => void load()}
+            />
+          ) : loading ? (
+            <AsyncState kind="loading" title={t("modals:publishTargets.loading")} />
+          ) : targets.length === 0 ? (
+            <AsyncState kind="empty" title={t("modals:publishTargets.empty")} />
+          ) : (
           <table className="product-table">
             <thead>
               <tr>
@@ -89,16 +101,6 @@ export default function PublishTargets({ open, onClose }: Props) {
               </tr>
             </thead>
             <tbody>
-              {loading && (
-                <tr>
-                  <td colSpan={5} className="muted">{t("modals:publishTargets.loading")}</td>
-                </tr>
-              )}
-              {!loading && targets.length === 0 && (
-                <tr>
-                  <td colSpan={5} className="muted">{t("modals:publishTargets.empty")}</td>
-                </tr>
-              )}
               {targets.map((tg) => (
                 <tr key={tg.id}>
                   <td>{tg.platform}</td>
@@ -114,6 +116,7 @@ export default function PublishTargets({ open, onClose }: Props) {
               ))}
             </tbody>
           </table>
+          )}
 
           <div className="perf-form">
             <p className="muted">{t("modals:publishTargets.addHint")}</p>
@@ -131,7 +134,6 @@ export default function PublishTargets({ open, onClose }: Props) {
 
           {error && <div className="error-text">{error}</div>}
         </div>
-      </div>
-    </div>
+    </Dialog>
   );
 }

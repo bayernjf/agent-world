@@ -15,6 +15,8 @@ import FinishedProduct from "./FinishedProduct";
 import { useTranslation } from "react-i18next";
 import { formatShortDateTime } from "../i18n/utils";
 import Tooltip from "./Tooltip";
+import AsyncState from "./AsyncState";
+import Dialog from "./Dialog";
 
 interface Props {
   open: boolean;
@@ -91,15 +93,20 @@ export default function ProductGallery({ open, onClose }: Props) {
   const [runsTotal, setRunsTotal] = useState(0);
   const [runsLoading, setRunsLoading] = useState(false);
   const [viewRun, setViewRun] = useState<RunSummary | null>(null);
+  const [productsError, setProductsError] = useState("");
+  const [runsError, setRunsError] = useState("");
 
   const load = useCallback(async (offset: number) => {
     setLoading(true);
+    setProductsError("");
     try {
       const page = await api.listArtifacts(PAGE, offset);
       setItems((prev) => (offset === 0 ? page : [...prev, ...page]));
       setHasMore(page.length === PAGE);
     } catch (err) {
-      console.error("load artifacts failed", err);
+      if (offset === 0) setItems([]);
+      setHasMore(false);
+      setProductsError(err instanceof Error ? err.message : String(err));
     } finally {
       setLoading(false);
     }
@@ -107,12 +114,15 @@ export default function ProductGallery({ open, onClose }: Props) {
 
   const loadRuns = useCallback(async (offset: number) => {
     setRunsLoading(true);
+    setRunsError("");
     try {
       const d = await api.listRuns({ limit: RUN_PAGE, offset });
       setRuns((prev) => (offset === 0 ? d.runs : [...prev, ...d.runs]));
       setRunsTotal(d.total);
     } catch (err) {
-      console.error("load runs failed", err);
+      if (offset === 0) setRuns([]);
+      setRunsTotal(0);
+      setRunsError(err instanceof Error ? err.message : String(err));
     } finally {
       setRunsLoading(false);
     }
@@ -126,15 +136,6 @@ export default function ProductGallery({ open, onClose }: Props) {
   useEffect(() => {
     if (open && view === "run") void loadRuns(0);
   }, [open, view, loadRuns]);
-
-  useEffect(() => {
-    if (!open || detail || viewRun) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open, detail, viewRun, onClose]);
 
   const filtered = useMemo(
     () => (filter === "all" ? items : items.filter((a) => a.kind === filter)),
@@ -166,8 +167,8 @@ export default function ProductGallery({ open, onClose }: Props) {
   if (!open) return null;
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
-      <div className="modal modal--wide" onClick={(e) => e.stopPropagation()}>
+    <>
+    <Dialog open={open} onClose={onClose} className="modal modal--wide">
         <div className="modal__header">
           <h2>{t("modals:productGallery.title")}</h2>
           <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
@@ -207,7 +208,7 @@ export default function ProductGallery({ open, onClose }: Props) {
               </button>
             </div>
             <Tooltip content={t("common.close")}>
-              <button className="icon-btn" onClick={onClose}>
+              <button className="icon-btn" onClick={onClose} aria-label={t("common.close")}>
                 ✕
               </button>
             </Tooltip>
@@ -216,20 +217,18 @@ export default function ProductGallery({ open, onClose }: Props) {
 
         <div className="modal__body">
           {view === "run" ? (
-            runsLoading && runs.length === 0 ? (
-              <p
-                className="muted"
-                style={{ textAlign: "center", padding: "var(--space-10) 0" }}
-              >
-                {t("modals:productGallery.loading")}
-              </p>
+            runsError ? (
+              <AsyncState
+                kind="error"
+                title={t("modals:productGallery.runsLoadFailed")}
+                detail={runsError}
+                actionLabel={t("common.refresh")}
+                onAction={() => void loadRuns(0)}
+              />
+            ) : runsLoading && runs.length === 0 ? (
+              <AsyncState kind="loading" title={t("modals:productGallery.loading")} />
             ) : runs.length === 0 ? (
-              <p
-                className="muted"
-                style={{ textAlign: "center", padding: "var(--space-10) 0" }}
-              >
-                {t("modals:productGallery.noRuns")}
-              </p>
+              <AsyncState kind="empty" title={t("modals:productGallery.noRuns")} />
             ) : (
               runGroups!.map((g) => (
                 <section key={g.name} className="gallery-group">
@@ -283,13 +282,16 @@ export default function ProductGallery({ open, onClose }: Props) {
                 </section>
               ))
             )
+          ) : productsError ? (
+            <AsyncState
+              kind="error"
+              title={t("modals:productGallery.productsLoadFailed")}
+              detail={productsError}
+              actionLabel={t("common.refresh")}
+              onAction={() => void load(0)}
+            />
           ) : filtered.length === 0 && !loading ? (
-            <p
-              className="muted"
-              style={{ textAlign: "center", padding: "var(--space-10) 0" }}
-            >
-              {t("modals:productGallery.noProducts")}
-            </p>
+            <AsyncState kind="empty" title={t("modals:productGallery.noProducts")} />
           ) : view === "pipeline" && groups ? (
             groups.map((g) => (
               <section key={g.name} className="gallery-group">
@@ -340,12 +342,12 @@ export default function ProductGallery({ open, onClose }: Props) {
             </div>
           )}
         </div>
-      </div>
+    </Dialog>
       {detail && <ArtifactDetail a={detail} onClose={() => setDetail(null)} />}
       {viewRun && (
         <RunProductViewer run={viewRun} onClose={() => setViewRun(null)} />
       )}
-    </div>
+    </>
   );
 }
 
@@ -513,14 +515,6 @@ function ArtifactDetail({
     };
   }, [a.id, url, needsFetch]);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
-
   const copy = async () => {
     if (text == null) return;
     try {
@@ -548,14 +542,13 @@ function ArtifactDetail({
   };
 
   return (
-    <div
-      className="gallery-detail"
-      onClick={(e) => {
-        e.stopPropagation();
-        if (e.target === e.currentTarget) onClose();
-      }}
+    <Dialog
+      open
+      onClose={onClose}
+      backdropClassName="gallery-detail"
+      className="gallery-detail__panel"
+      ariaLabel={a.label ?? a.id}
     >
-      <div className="gallery-detail__panel" role="dialog" aria-modal="true">
         <header
           className="gallery-detail__header"
           style={{ borderBottom: `2px solid ${color}` }}
@@ -714,8 +707,7 @@ function ArtifactDetail({
             {t("common.close")}
           </button>
         </footer>
-      </div>
-    </div>
+    </Dialog>
   );
 }
 
@@ -754,29 +746,16 @@ function RunProductViewer({
     };
   }, [run.id]);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
-
   const sink = data?.graph.nodes.find((n) => n.kind === "sink");
 
   return (
-    <div
-      className="gallery-detail"
-      onClick={(e) => {
-        e.stopPropagation();
-        if (e.target === e.currentTarget) onClose();
-      }}
+    <Dialog
+      open
+      onClose={onClose}
+      backdropClassName="gallery-detail"
+      className="gallery-detail__panel run-product-panel"
+      ariaLabel={run.graph_name ?? run.id}
     >
-      <div
-        className="gallery-detail__panel run-product-panel"
-        role="dialog"
-        aria-modal="true"
-      >
         <header
           className="gallery-detail__header"
           style={{ borderBottom: "2px solid var(--power)" }}
@@ -842,7 +821,6 @@ function RunProductViewer({
             />
           )}
         </div>
-      </div>
-    </div>
+    </Dialog>
   );
 }

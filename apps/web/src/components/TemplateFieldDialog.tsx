@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { TemplateFieldData } from "./TemplatePicker";
+import Dialog from "./Dialog";
 
 interface Props {
   templateName: string;
@@ -22,16 +23,9 @@ export default function TemplateFieldDialog({ templateName, fields, onCancel, on
   );
 
   return (
-    <div
-      className="modal-backdrop"
-      onClick={(e) => {
-        // Stop propagation so cancelling this overlay never closes a parent
-        // dialog (NewGraphDialog nests it) — cancel only dismisses the form.
-        e.stopPropagation();
-        onCancel();
-      }}
-    >
-      <div className="modal template-fields" onClick={(e) => e.stopPropagation()}>
+    // Nested over NewGraphDialog; the dialog stack keeps Escape/backdrop
+    // dismissal scoped to this form.
+    <Dialog open onClose={onCancel} className="modal template-fields">
         <div className="modal__header">
           <h2>{t("modals:templateField.title", { name: templateName })}</h2>
         </div>
@@ -58,7 +52,6 @@ export default function TemplateFieldDialog({ templateName, fields, onCancel, on
             {t("modals:templateField.create")}
           </button>
         </div>
-      </div>
-    </div>
+    </Dialog>
   );
 }

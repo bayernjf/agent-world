@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { api, type ABReport as Report } from "../lib/api";
 import Tooltip from "./Tooltip";
+import Dialog from "./Dialog";
+import AsyncState from "./AsyncState";
 
 interface Props {
   open: boolean;
@@ -25,17 +27,19 @@ export default function ABReport({ open, groupId, onClose }: Props) {
   const { t } = useTranslation();
   const [report, setReport] = useState<Report | null>(null);
   const [loading, setLoading] = useState(false);
+  const [loadError, setLoadError] = useState("");
 
   const load = useCallback(async () => {
     setLoading(true);
     try {
       setReport(await api.abReport(groupId));
-    } catch {
-      /* keep previous report on transient failure */
+      setLoadError("");
+    } catch (e) {
+      setLoadError(e instanceof Error ? e.message : t("modals:abReport.loadFailed"));
     } finally {
       setLoading(false);
     }
-  }, [groupId]);
+  }, [groupId, t]);
 
   useEffect(() => {
     if (!open || !groupId) return;
@@ -44,17 +48,6 @@ export default function ABReport({ open, groupId, onClose }: Props) {
     return () => clearInterval(timer);
   }, [open, groupId, load]);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
-
-  if (!open) return null;
-
   const allDone =
     report != null &&
     report.arms.length > 0 &&
@@ -62,35 +55,42 @@ export default function ABReport({ open, groupId, onClose }: Props) {
   const winner = report?.arms.find((a) => a.arm === report.recommendedArm);
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
-      <div className="modal modal--wide" onClick={(e) => e.stopPropagation()}>
-        <div className="modal__header">
-          <h2>{t("modals:abReport.title")}</h2>
-          <div style={{ display: "flex", gap: 8 }}>
-            <button
-              className="btn btn--ghost btn--sm"
-              onClick={() => void load()}
-              disabled={loading}
-            >
-              {t("common.refresh")}
+    <Dialog
+      open={open}
+      onClose={onClose}
+      className="modal modal--wide"
+      ariaLabel={t("modals:abReport.title")}
+    >
+      <div className="modal__header">
+        <h2>{t("modals:abReport.title")}</h2>
+        <div style={{ display: "flex", gap: 8 }}>
+          <button
+            className="btn btn--ghost btn--sm"
+            onClick={() => void load()}
+            disabled={loading}
+          >
+            {t("common.refresh")}
+          </button>
+          <Tooltip content={t("common.close")}>
+            <button className="icon-btn" onClick={onClose} aria-label={t("common.close")}>
+              ✕
             </button>
-            <Tooltip content={t("common.close")}>
-              <button className="icon-btn" onClick={onClose}>
-                ✕
-              </button>
-            </Tooltip>
-          </div>
+          </Tooltip>
         </div>
-        <div className="modal__body">
-          {!report ? (
-            <p
-              className="muted"
-              style={{ textAlign: "center", padding: "var(--space-10) 0" }}
-            >
-              {t("modals:reports.loading")}
-            </p>
+      </div>
+      <div className="modal__body">
+          {loadError && !report ? (
+            <AsyncState
+              kind="error"
+              title={t("modals:abReport.loadFailed")}
+              detail={loadError}
+              actionLabel={t("common.refresh")}
+              onAction={() => void load()}
+            />
+          ) : !report ? (
+            <AsyncState kind="loading" title={t("modals:reports.loading")} />
           ) : report.arms.length === 0 ? (
-            <p className="muted">{t("modals:abReport.empty")}</p>
+            <AsyncState kind="empty" title={t("modals:abReport.empty")} />
           ) : (
             <>
               <p className="muted">
@@ -207,8 +207,7 @@ export default function ABReport({ open, groupId, onClose }: Props) {
               </p>
             </>
           )}
-        </div>
       </div>
-    </div>
+    </Dialog>
   );
 }

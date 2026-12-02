@@ -3,6 +3,8 @@ import { useTranslation } from "react-i18next";
 import { api, type Collaborator, type SubscriptionStatus } from "../lib/api";
 import { PLANS, type PlanId } from "@agent-world/core";
 import Tooltip from "./Tooltip";
+import Dialog from "./Dialog";
+import AsyncState from "./AsyncState";
 
 const SHARED_ROLE_LABEL: Record<string, string> = {
   editor: "modals:collaborators.roleEditor",
@@ -25,10 +27,11 @@ export default function CollaboratorsModal({ open, graphId, graphName, onClose }
   const [loading, setLoading] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState("");
 
   const load = useCallback(async () => {
     setLoading(true);
-    setError(null);
+    setLoadError("");
     try {
       const [data, sub] = await Promise.all([
         api.getGraphAccess(graphId),
@@ -36,8 +39,10 @@ export default function CollaboratorsModal({ open, graphId, graphName, onClose }
       ]);
       setCollaborators(data.collaborators);
       setSubscription(sub);
-    } catch {
-      setError(t("modals:collaborators.loadFailed"));
+    } catch (e) {
+      setCollaborators([]);
+      setSubscription(null);
+      setLoadError(e instanceof Error ? e.message : t("modals:collaborators.loadFailed"));
     } finally {
       setLoading(false);
     }
@@ -48,12 +53,8 @@ export default function CollaboratorsModal({ open, graphId, graphName, onClose }
     void load();
     setEmail("");
     setRole("viewer");
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open, onClose, load]);
+    return () => {};
+  }, [open, load]);
 
   if (!open) return null;
 
@@ -82,12 +83,11 @@ export default function CollaboratorsModal({ open, graphId, graphName, onClose }
   };
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
-      <div className="modal" style={{ width: 520 }} onClick={(e) => e.stopPropagation()}>
+    <Dialog open={open} onClose={onClose} className="modal" style={{ width: 520 }}>
         <div className="modal__header">
           <h2>{t("modals:collaborators.title", { name: graphName })}</h2>
           <Tooltip content={t("common.close")}>
-            <button className="icon-btn" onClick={onClose}>
+            <button className="icon-btn" onClick={onClose} aria-label={t("common.close")}>
               ✕
             </button>
           </Tooltip>
@@ -110,12 +110,19 @@ export default function CollaboratorsModal({ open, graphId, graphName, onClose }
             </div>
           )}
           {loading ? (
-            <p className="muted">{t("modals:collaborators.loading")}</p>
+            <AsyncState kind="loading" title={t("modals:collaborators.loading")} />
+          ) : loadError ? (
+            <AsyncState
+              kind="error"
+              title={t("modals:collaborators.loadFailed")}
+              detail={loadError}
+              actionLabel={t("common.refresh")}
+              onAction={() => void load()}
+            />
+          ) : collaborators.length === 0 ? (
+            <AsyncState kind="empty" title={t("modals:collaborators.empty")} />
           ) : (
             <ul className="collab-list">
-              {collaborators.length === 0 && (
-                <li className="muted">{t("modals:collaborators.empty")}</li>
-              )}
               {collaborators.map((c) => (
                 <li key={c.userId} className="collab-row">
                   <span className="collab-row__email">{c.email ?? "—"}</span>
@@ -173,7 +180,6 @@ export default function CollaboratorsModal({ open, graphId, graphName, onClose }
             {t("common.close")}
           </button>
         </div>
-      </div>
-    </div>
+    </Dialog>
   );
 }

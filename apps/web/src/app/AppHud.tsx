@@ -44,12 +44,12 @@ export default function AppHud(props: AppHudProps) {
   } = props;
   return (
     <header className="hud">
-      <div className="hud__brand">
+      <h1 className="hud__brand">
         <Logo />
         <span className="hud__brand-text">
           AGENT<span>WORLD</span>
         </span>
-      </div>
+      </h1>
       <div className="hud__meta">
         <GraphSwitcher
           graphs={graphs}
@@ -145,7 +145,6 @@ export default function AppHud(props: AppHudProps) {
           <button
             className="chip hud__menu"
             onClick={() => setPaletteOpen(true)}
-            aria-label={t("common:app.paletteAria")}
           >
             {t("common:app.palette")} <kbd className="kbd-inline">⌘K</kbd>
           </button>

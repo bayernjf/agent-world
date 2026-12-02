@@ -4,6 +4,8 @@ import { api, type RunSummary, type TriggerConfig } from "../lib/api";
 import i18n from "../i18n";
 import { formatDateTime } from "../i18n/utils";
 import Tooltip from "./Tooltip";
+import Dialog from "./Dialog";
+import AsyncState from "./AsyncState";
 
 interface Props {
   open: boolean;
@@ -71,6 +73,8 @@ export default function TriggersPanel({ open, onClose, graphId }: Props) {
   const [nextRuns, setNextRuns] = useState<Record<string, number | null>>({});
   const [runs, setRuns] = useState<RunSummary[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [loadError, setLoadError] = useState("");
   const [editing, setEditing] = useState<{
     trigger: TriggerConfig;
     isNew: boolean;
@@ -78,6 +82,8 @@ export default function TriggersPanel({ open, onClose, graphId }: Props) {
   const [busyId, setBusyId] = useState<string | null>(null);
 
   const load = useCallback(async () => {
+    setLoading(true);
+    setLoadError("");
     try {
       const [ts, nr, allRuns] = await Promise.all([
         api.listTriggers(graphId),
@@ -88,19 +94,19 @@ export default function TriggersPanel({ open, onClose, graphId }: Props) {
       setNextRuns(nr);
       setRuns(allRuns.runs.filter((r) => r.graph_id === graphId));
     } catch (e) {
-      setError(e instanceof Error ? e.message : t("modals:triggers.loadFailed"));
+      setTriggers([]);
+      setNextRuns({});
+      setRuns([]);
+      setLoadError(e instanceof Error ? e.message : "");
+    } finally {
+      setLoading(false);
     }
   }, [graphId]);
 
   useEffect(() => {
     if (!open) return;
     void load();
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open, onClose, load]);
+  }, [open, load]);
 
   if (!open) return null;
 
@@ -138,12 +144,11 @@ export default function TriggersPanel({ open, onClose, graphId }: Props) {
   };
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
-      <div className="modal modal--wide" onClick={(e) => e.stopPropagation()}>
+    <Dialog open onClose={onClose} className="modal modal--wide">
         <div className="modal__header">
           <h2>{t("modals:triggers.panelTitle")}</h2>
           <Tooltip content={t("common.close")}>
-            <button className="icon-btn" onClick={onClose}>
+            <button className="icon-btn" onClick={onClose} aria-label={t("common.close")}>
               ✕
             </button>
           </Tooltip>
@@ -163,6 +168,17 @@ export default function TriggersPanel({ open, onClose, graphId }: Props) {
 
           {error && <div className="error-text">{error}</div>}
 
+          {loadError ? (
+            <AsyncState
+              kind="error"
+              title={t("modals:triggers.loadFailed")}
+              detail={loadError}
+              actionLabel={t("common.refresh")}
+              onAction={() => void load()}
+            />
+          ) : loading && triggers.length === 0 ? (
+            <AsyncState kind="loading" title={t("modals:triggers.loading")} />
+          ) : (
           <ul className="trigger-list">
             {triggers.length === 0 && (
               <li className="muted">{t("modals:triggers.emptyList")}</li>
@@ -226,6 +242,7 @@ export default function TriggersPanel({ open, onClose, graphId }: Props) {
               </li>
             ))}
           </ul>
+          )}
 
           <h3 className="section-title">{t("modals:triggers.recentRuns")}</h3>
           <ul className="run-history">
@@ -261,8 +278,7 @@ export default function TriggersPanel({ open, onClose, graphId }: Props) {
             />
           )}
         </div>
-      </div>
-    </div>
+    </Dialog>
   );
 }
 

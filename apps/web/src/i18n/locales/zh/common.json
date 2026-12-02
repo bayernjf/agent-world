@@ -19,7 +19,6 @@
     "glossary": "术语表",
     "paletteTooltip": "打开命令面板：弹窗、添加节点、画布动作",
     "palette": "菜单",
-    "paletteAria": "打开命令面板",
     "expandControl": "展开控制面板",
     "collapseControl": "收起控制面板",
     "expandInspector": "展开详情",
@@ -29,7 +28,10 @@
     "themeToLight": "切换到亮色主题",
     "themeToDark": "切换到暗色主题",
     "themeLight": "亮色",
-    "themeDark": "暗色"
+    "themeDark": "暗色",
+    "skipToContent": "跳到主内容",
+    "desktopOnlyTitle": "Agent World 是桌面工作站",
+    "desktopOnlyDesc": "画布、检查器和控制面板需要至少 1024px 的可用宽度。请在全屏桌面窗口中打开，或连接外接显示器后使用。"
   },
   "common": {
     "save": "保存",

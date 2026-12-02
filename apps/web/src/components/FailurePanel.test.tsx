@@ -113,7 +113,7 @@ describe("FailurePanel", () => {
 
     it("显示关闭按钮", () => {
       renderPanel();
-      expect(screen.getByRole("button", { name: "✕" })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "关闭" })).toBeInTheDocument();
     });
 
     it("显示'整条重跑'按钮", () => {
@@ -253,7 +253,7 @@ describe("FailurePanel", () => {
         return store;
       });
       renderPanel();
-      fireEvent.click(screen.getByRole("button", { name: "✕" }));
+      fireEvent.click(screen.getByRole("button", { name: "关闭" }));
       expect(reset).toHaveBeenCalledTimes(1);
     });
   });

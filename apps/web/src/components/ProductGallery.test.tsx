@@ -166,12 +166,21 @@ describe("ProductGallery", () => {
     it("有关闭按钮", () => {
       const onClose = vi.fn();
       render(<ProductGallery open onClose={onClose} />);
-      fireEvent.click(screen.getByRole("button", { name: "✕" }));
+      fireEvent.click(screen.getByRole("button", { name: "关闭" }));
       expect(onClose).toHaveBeenCalledTimes(1);
     });
   });
 
   describe("数据加载", () => {
+    it("加载失败显示错误而非空态", async () => {
+      mockListArtifacts.mockRejectedValue(new Error("boom"));
+      render(<ProductGallery open onClose={() => {}} />);
+      expect(await screen.findByText("成品加载失败")).toBeInTheDocument();
+      expect(screen.getByText("boom")).toBeInTheDocument();
+      expect(screen.queryByText(/暂无成品/)).toBeNull();
+    });
+
+
     it("打开时调用 api.listArtifacts(60, 0)", async () => {
       render(<ProductGallery open onClose={() => {}} />);
       await waitFor(() => {
@@ -333,7 +342,7 @@ describe("ProductGallery", () => {
         expect(document.querySelector(".gallery-detail")).toBeInTheDocument();
       });
       // Dialog has no aria-label, so find by role and check content within
-      const dialog = screen.getByRole("dialog");
+      const dialog = document.querySelector(".gallery-detail") as HTMLElement;
       expect(within(dialog).getByText("产品海报")).toBeInTheDocument();
     });
 
@@ -348,7 +357,7 @@ describe("ProductGallery", () => {
       await waitFor(() => {
         expect(document.querySelector(".gallery-detail")).toBeInTheDocument();
       });
-      const dialog = screen.getByRole("dialog");
+      const dialog = document.querySelector(".gallery-detail") as HTMLElement;
       expect(within(dialog).getByText("产品海报")).toBeInTheDocument();
     });
 
@@ -374,7 +383,7 @@ describe("ProductGallery", () => {
       await waitFor(() => {
         expect(document.querySelector(".gallery-detail")).toBeInTheDocument();
       });
-      const dialog = screen.getByRole("dialog");
+      const dialog = document.querySelector(".gallery-detail") as HTMLElement;
       expect(within(dialog).getByRole("img")).toBeInTheDocument();
     });
 
@@ -388,7 +397,7 @@ describe("ProductGallery", () => {
       await waitFor(() => {
         expect(document.querySelector(".gallery-detail")).toBeInTheDocument();
       });
-      const dialog = screen.getByRole("dialog");
+      const dialog = document.querySelector(".gallery-detail") as HTMLElement;
       expect(within(dialog).getByText("图片")).toBeInTheDocument();
       expect(within(dialog).getByText(/100.0 KB/)).toBeInTheDocument();
       expect(within(dialog).getByText("外链")).toBeInTheDocument();
@@ -404,7 +413,7 @@ describe("ProductGallery", () => {
       await waitFor(() => {
         expect(document.querySelector(".gallery-detail")).toBeInTheDocument();
       });
-      const dialog = screen.getByRole("dialog");
+      const dialog = document.querySelector(".gallery-detail") as HTMLElement;
       // 详情里有两个"关闭"按钮：✕ 按钮和 footer 中的关闭按钮，取第一个（✕）
       fireEvent.click(within(dialog).getAllByRole("button", { name: "关闭" })[0]);
       await waitFor(() => {
@@ -429,7 +438,7 @@ describe("ProductGallery", () => {
       await waitFor(() => {
         expect(document.querySelector(".gallery-detail")).toBeInTheDocument();
       });
-      const dialog = screen.getByRole("dialog");
+      const dialog = document.querySelector(".gallery-detail") as HTMLElement;
       expect(within(dialog).getByText(/该类型产物不支持内嵌预览/)).toBeInTheDocument();
     });
   });
@@ -440,6 +449,20 @@ describe("ProductGallery", () => {
       render(<ProductGallery open onClose={onClose} />);
       fireEvent.keyDown(window, { key: "Escape" });
       expect(onClose).toHaveBeenCalledTimes(1);
+    });
+
+    it("详情打开时 Escape 只关闭详情，成品库保持打开", async () => {
+      const onClose = vi.fn();
+      mockListArtifacts.mockResolvedValue([sampleArtifacts[0]]);
+      render(<ProductGallery open onClose={onClose} />);
+      await waitFor(() => expect(screen.getByText("产品海报")).toBeInTheDocument());
+      fireEvent.click(screen.getByText("产品海报").closest(".gallery-card")!);
+      await waitFor(() => expect(document.querySelector(".gallery-detail")).toBeInTheDocument());
+
+      fireEvent.keyDown(window, { key: "Escape" });
+      await waitFor(() => expect(document.querySelector(".gallery-detail")).not.toBeInTheDocument());
+      expect(onClose).not.toHaveBeenCalled();
+      expect(screen.getByText("成品库")).toBeInTheDocument();
     });
 
     it("点击背景关闭模态框", () => {

@@ -108,7 +108,7 @@ describe("ModelAssignModal", () => {
 
     it("显示关闭按钮", () => {
       renderModal();
-      expect(screen.getByRole("button", { name: "✕" })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "关闭" })).toBeInTheDocument();
     });
 
     it("调用 refreshDefaultModel 和 getModelOptions", async () => {
@@ -363,7 +363,7 @@ describe("ModelAssignModal", () => {
       render(
         <ModelAssignModal open onClose={onClose} onOpenSettings={vi.fn()} />,
       );
-      fireEvent.click(screen.getByRole("button", { name: "✕" }));
+      fireEvent.click(screen.getByRole("button", { name: "关闭" }));
       expect(onClose).toHaveBeenCalledTimes(1);
     });
 

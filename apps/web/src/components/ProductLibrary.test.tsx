@@ -142,26 +142,33 @@ describe("ProductLibrary", () => {
   });
 
   it("archives an active product and restores an archived one", async () => {
-    const { rerender } = render(
-      <ProductLibrary open onClose={vi.fn()} />,
-    );
-    await waitFor(() => expect(mockList).toHaveBeenCalled());
     mockList.mockResolvedValue([mkProduct()]);
-    await flush();
-    rerender(<ProductLibrary open onClose={vi.fn()} />);
+    const first = render(<ProductLibrary open onClose={vi.fn()} />);
     await flush();
     // active row offers 归档
     fireEvent.click(screen.getByText("归档"));
     await waitFor(() => expect(mockUpdate).toHaveBeenCalledWith("pr-1", { status: "archived" }));
+    first.unmount();
 
     // now return an archived product
     mockList.mockResolvedValue([mkProduct({ status: "archived" })]);
-    rerender(<ProductLibrary open onClose={vi.fn()} />);
+    render(<ProductLibrary open onClose={vi.fn()} />);
     await flush();
     expect(screen.getByText("已归档")).toBeInTheDocument();
     expect(document.querySelector("tr.is-archived")).not.toBeNull();
     fireEvent.click(screen.getByText("恢复"));
     await waitFor(() => expect(mockUpdate).toHaveBeenCalledWith("pr-1", { status: "active" }));
+  });
+
+  it("加载失败时显示错误态并可重试", async () => {
+    mockList
+      .mockRejectedValueOnce(new Error("网络错误"))
+      .mockResolvedValueOnce([mkProduct()]);
+    render(<ProductLibrary open onClose={vi.fn()} />);
+    await waitFor(() => expect(screen.getByText("网络错误")).toBeInTheDocument());
+    expect(document.querySelector("table.product-table")).toBeNull();
+    fireEvent.click(screen.getByText("刷新"));
+    await waitFor(() => expect(screen.getByText("复古托特包")).toBeInTheDocument());
   });
 
   it("deletes a product", async () => {

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { formatDateTime, formatNumber } from "../i18n/utils";
+import { useToast } from "../store/toast";
 import { runStatusLabel } from "../lib/run-status";
 
 interface RunSummary {
@@ -84,7 +85,10 @@ export default function RunCompare({ open, graphId, onClose }: Props) {
       setOutputsA(extractOutputs(eA.events ?? eA));
       setOutputsB(extractOutputs(eB.events ?? eB));
     } catch (e) {
-      alert(t("modals:runCompare.compareFailed", { message: (e as Error).message }));
+      useToast.getState().show(
+        t("modals:runCompare.compareFailed", { message: (e as Error).message }),
+        { ttlMs: 6000 },
+      );
     } finally {
       setLoading(false);
     }

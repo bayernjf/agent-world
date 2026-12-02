@@ -111,7 +111,7 @@ describe("RunHistory", () => {
 
     it("显示关闭按钮", async () => {
       await renderAndWait();
-      expect(screen.getByRole("button", { name: "✕" })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "关闭" })).toBeInTheDocument();
     });
 
     it("显示'选择对比'按钮", async () => {
@@ -422,7 +422,7 @@ describe("RunHistory", () => {
   describe("关闭", () => {
     it("点击关闭按钮调用 onClose", async () => {
       const { onClose } = await renderAndWait();
-      fireEvent.click(screen.getByRole("button", { name: "✕" }));
+      fireEvent.click(screen.getByRole("button", { name: "关闭" }));
       expect(onClose).toHaveBeenCalledTimes(1);
     });
 

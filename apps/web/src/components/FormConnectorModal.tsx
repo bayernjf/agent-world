@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import type { FormConnector } from "@agent-world/core";
 import { formatList } from "../i18n/utils";
 import Tooltip from "./Tooltip";
+import Dialog from "./Dialog";
 
 type FormField = FormConnector["fields"][number];
 
@@ -39,8 +40,7 @@ export default function FormConnectorModal({
   };
 
   return (
-    <div className="modal-backdrop" onClick={onCancel}>
-      <div className="modal" onClick={(e) => e.stopPropagation()}>
+    <Dialog open onClose={onCancel} className="modal">
         <div className="modal__header">
           <h2>{t("modals:formConnector.title")}</h2>
           <Tooltip content={t("common.close")}>
@@ -76,7 +76,6 @@ export default function FormConnectorModal({
             {t("modals:formConnector.submit")}
           </button>
         </div>
-      </div>
-    </div>
+    </Dialog>
   );
 }

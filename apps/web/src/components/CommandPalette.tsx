@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import Dialog from "./Dialog";
 
 export type CommandGroup = "node" | "view" | "automation" | "manage" | "canvas";
 
@@ -64,7 +65,6 @@ export default function CommandPalette({ open, onClose, items }: Props) {
       setQuery("");
       setActive(0);
       setRecents(loadRecents());
-      requestAnimationFrame(() => inputRef.current?.focus());
     }
   }, [open]);
 
@@ -104,10 +104,7 @@ export default function CommandPalette({ open, onClose, items }: Props) {
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        onClose();
-      } else if (e.key === "ArrowDown") {
+      if (e.key === "ArrowDown") {
         e.preventDefault();
         setActive((a) => Math.min(a + 1, filtered.flat.length - 1));
       } else if (e.key === "ArrowUp") {
@@ -148,14 +145,12 @@ export default function CommandPalette({ open, onClose, items }: Props) {
   let flatIdx = 0;
 
   return (
-    <div className="modal-backdrop" onMouseDown={onClose}>
-      <div
-        className="palette"
-        onMouseDown={(e) => e.stopPropagation()}
-        role="dialog"
-        aria-modal="true"
-        aria-label={t("modals:commandPalette.ariaLabel")}
-      >
+    <Dialog
+      open={open}
+      onClose={onClose}
+      className="palette"
+      ariaLabel={t("modals:commandPalette.ariaLabel")}
+    >
         <input
           ref={inputRef}
           className="palette__input"
@@ -196,7 +191,6 @@ export default function CommandPalette({ open, onClose, items }: Props) {
           <span><kbd>↵</kbd> {t("modals:commandPalette.foot.run")}</span>
           <span><kbd>Esc</kbd> {t("modals:commandPalette.foot.close")}</span>
         </div>
-      </div>
-    </div>
+    </Dialog>
   );
 }

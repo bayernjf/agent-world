@@ -64,6 +64,14 @@ describe("CollaboratorsModal", () => {
     await renderModal();
     expect(screen.getByText("暂无协作者")).toBeInTheDocument();
   });
+  it("shows a load error with retry instead of the empty state", async () => {
+    mockGet.mockRejectedValue(new Error("boom"));
+    render(<CollaboratorsModal open graphId="g-1" graphName="我的产线" onClose={vi.fn()} />);
+    expect(await screen.findByText("加载协作者列表失败")).toBeInTheDocument();
+    expect(screen.queryByText("暂无协作者")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "刷新" }));
+    await waitFor(() => expect(mockGet).toHaveBeenCalledTimes(2));
+  });
 
   it("renders collaborators with localized roles and an em dash for missing email", async () => {
     mockGet.mockResolvedValue({
