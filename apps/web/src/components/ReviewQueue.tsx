@@ -11,6 +11,7 @@ import { useToast } from "../store/toast";
 import { useConfirmAction } from "./useConfirmAction";
 import AsyncState from "./AsyncState";
 import Tooltip from "./Tooltip";
+import Dialog from "./Dialog";
 
 interface Props {
   open: boolean;
@@ -219,11 +220,7 @@ export default function ReviewQueue({ open, onClose, onOpenRun, onChanged }: Pro
   const onKeyDown = (e: React.KeyboardEvent) => {
     const modified = e.metaKey || e.ctrlKey || e.altKey;
     if (!modified) e.stopPropagation();
-    if (e.key === "Escape") {
-      e.preventDefault();
-      onClose();
-      return;
-    }
+    // Escape is handled by Dialog (top-of-stack only), so it is not repeated here.
     if (modified) return;
     const el = e.target as HTMLElement;
     if (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable) return;
@@ -251,15 +248,14 @@ export default function ReviewQueue({ open, onClose, onOpenRun, onChanged }: Pro
 
   return (
     <>
-      <div className="modal-backdrop" onClick={onClose}>
-      <div
+      <Dialog
+        open
+        onClose={onClose}
         className="modal modal--wide modal--tall"
-        onClick={(e) => e.stopPropagation()}
+        ariaLabel={t("reviews:title")}
+        panelRef={panelRef}
+        initialFocusRef={panelRef}
         onKeyDown={onKeyDown}
-        role="dialog"
-        aria-label={t("reviews:title")}
-        tabIndex={-1}
-        ref={panelRef}
       >
         <div className="modal__header">
           <h2>{t("reviews:title")}</h2>
@@ -505,8 +501,7 @@ export default function ReviewQueue({ open, onClose, onOpenRun, onChanged }: Pro
             </span>
           )}
         </div>
-      </div>
-    </div>
+      </Dialog>
       {confirm.dialog}
     </>
   );

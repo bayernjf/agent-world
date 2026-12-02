@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { api, type Invoice } from "../lib/api";
 import { formatDate } from "../i18n/utils";
+import Dialog from "./Dialog";
 
 const STATUS_LABEL_KEY: Record<Invoice["status"], string> = {
   draft: "billing:invoices.statusDraft",
@@ -23,8 +24,7 @@ function InvoiceDetailModal({ invoice, onClose }: { invoice: Invoice | null; onC
   if (!invoice) return null;
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
-      <div className="modal" onClick={(e) => e.stopPropagation()}>
+    <Dialog open onClose={onClose} className="modal">
         <div className="modal__header">
           <h2>{t("billing:invoices.detail.title")}</h2>
           <div style={{ display: "flex", gap: "var(--space-2)", alignItems: "center" }}>
@@ -110,8 +110,7 @@ function InvoiceDetailModal({ invoice, onClose }: { invoice: Invoice | null; onC
             </tfoot>
           </table>
         </div>
-      </div>
-    </div>
+    </Dialog>
   );
 }
 

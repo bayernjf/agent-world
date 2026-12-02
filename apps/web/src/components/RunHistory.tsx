@@ -7,6 +7,7 @@ import { runStatusLabel } from "../lib/run-status";
 import RunTimelineView from "./RunTimelineView";
 import Tooltip from "./Tooltip";
 import AsyncState from "./AsyncState";
+import Dialog from "./Dialog";
 
 interface Props {
   open: boolean;
@@ -303,11 +304,7 @@ export default function RunHistory({ open, onClose, onOpen, onComparePrompt }: P
   };
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
-      <div
-        className="modal modal--wide modal--tall"
-        onClick={(e) => e.stopPropagation()}
-      >
+    <Dialog open onClose={onClose} className="modal modal--wide modal--tall">
         <div className="modal__header">
           <h2>{t("run:history.title")}</h2>
           <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
@@ -575,7 +572,6 @@ export default function RunHistory({ open, onClose, onOpen, onComparePrompt }: P
             </>
           )}
         </div>
-      </div>
-    </div>
+    </Dialog>
   );
 }

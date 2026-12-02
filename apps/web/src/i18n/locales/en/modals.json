@@ -278,7 +278,10 @@
     "empty": "No brand terms yet — add the first one below.",
     "termPlaceholder": "Brand term, e.g. slimming",
     "notePlaceholder": "Note (optional)",
-    "addFailed": "Could not add the term"
+    "addFailed": "Could not add the term",
+    "loading": "Loading brand terms…",
+    "loadFailed": "Failed to load brand terms",
+    "deleteFailed": "Failed to delete brand term"
   },
   "productLibrary": {
     "title": "Product library",
@@ -305,7 +308,10 @@
     "importCsv": "Import CSV",
     "importResult": "Imported {{imported}}, failed {{failed}}{{errors}}",
     "addFailed": "Could not add the product",
-    "importFailed": "Could not import"
+    "importFailed": "Could not import",
+    "loading": "Loading products…",
+    "loadFailed": "Failed to load products",
+    "deleteFailed": "Failed to delete product"
   },
   "brandAssets": {
     "title": "Brand assets",
@@ -657,7 +663,8 @@
       "errRowsArray": "rows must be an array",
       "errRowsJson": "rows must be a valid JSON array",
       "saveFailed": "Save failed"
-    }
+    },
+    "loading": "Loading triggers…"
   },
   "modelAssign": {
     "title": "Model Assignment",

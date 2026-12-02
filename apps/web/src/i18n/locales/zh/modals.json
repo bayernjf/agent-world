@@ -278,7 +278,10 @@
     "empty": "暂无品牌词，先在下方添加。",
     "termPlaceholder": "品牌词，如 显瘦",
     "notePlaceholder": "备注（可选）",
-    "addFailed": "添加失败"
+    "addFailed": "添加失败",
+    "loading": "正在加载品牌词…",
+    "loadFailed": "品牌词加载失败",
+    "deleteFailed": "删除品牌词失败"
   },
   "productLibrary": {
     "title": "商品库",
@@ -305,7 +308,10 @@
     "importCsv": "导入 CSV",
     "importResult": "导入 {{imported}} 条，失败 {{failed}} 条{{errors}}",
     "addFailed": "添加失败",
-    "importFailed": "导入失败"
+    "importFailed": "导入失败",
+    "loading": "正在加载产品库…",
+    "loadFailed": "产品库加载失败",
+    "deleteFailed": "删除产品失败"
   },
   "brandAssets": {
     "title": "品牌素材库",
@@ -657,7 +663,8 @@
       "errRowsArray": "rows 必须是数组",
       "errRowsJson": "rows 必须是合法的 JSON 数组",
       "saveFailed": "保存失败"
-    }
+    },
+    "loading": "正在加载触发器…"
   },
   "modelAssign": {
     "title": "模型分配",

@@ -95,7 +95,8 @@ async function renderAndWait(open = true, graphId = "g1") {
     await waitFor(() => {
       const hasTriggers = screen.queryAllByLabelText("启用").length > 0;
       const hasEmpty = screen.queryByText(/暂无触发器/) !== null;
-      expect(hasTriggers || hasEmpty).toBe(true);
+      const hasError = document.querySelector(".async-state--error") !== null;
+      expect(hasTriggers || hasEmpty || hasError).toBe(true);
     });
   }
   return result;

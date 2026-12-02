@@ -49,6 +49,19 @@ describe("BrandTermsModal", () => {
     mockDeleteBrandTerm.mockResolvedValue(undefined);
   });
 
+  describe("加载失败", () => {
+    it("显示错误态并可重试", async () => {
+      mockListBrandTerms
+        .mockRejectedValueOnce(new Error("网络错误"))
+        .mockResolvedValueOnce(sampleTerms);
+      renderComponent();
+      await waitFor(() => expect(screen.getByText("网络错误")).toBeInTheDocument());
+      expect(document.querySelector(".brand-list")).toBeNull();
+      fireEvent.click(screen.getByText("刷新"));
+      await waitFor(() => expect(screen.getByText("显瘦")).toBeInTheDocument());
+    });
+  });
+
   describe("渲染", () => {
     it("open=false 时返回 null", () => {
       const { container } = render(<BrandTermsModal open={false} onClose={vi.fn()} />);
@@ -80,9 +93,11 @@ describe("BrandTermsModal", () => {
       expect(document.querySelector(".modal")).toBeInTheDocument();
     });
 
-    it("有 brand-list class", () => {
+    it("有 brand-list class", async () => {
       renderComponent();
-      expect(document.querySelector(".brand-list")).toBeInTheDocument();
+      await waitFor(() =>
+        expect(document.querySelector(".brand-list")).toBeInTheDocument(),
+      );
     });
 
     it("有 brand-add class", () => {

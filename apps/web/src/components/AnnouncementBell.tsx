@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { formatDate } from "../i18n/utils";
 import AnnouncementManager from "./AnnouncementManager";
+import Dialog from "./Dialog";
 
 export interface AnnouncementItem {
   id: string;
@@ -146,8 +147,12 @@ export default function AnnouncementBell() {
         if (!a) return null;
         const body = bodyOf(a);
         return (
-          <div className="modal-backdrop" onClick={() => setExpandedId(null)}>
-            <div className="modal announcements__detail" onClick={(e) => e.stopPropagation()}>
+          <Dialog
+            open
+            onClose={() => setExpandedId(null)}
+            className="modal announcements__detail"
+            ariaLabel={titleOf(a)}
+          >
               <h3 className="modal__title">{titleOf(a)}</h3>
               <div className="modal__body">
                 {body ? (
@@ -161,13 +166,18 @@ export default function AnnouncementBell() {
                   {t("announcements:close")}
                 </button>
               </div>
-            </div>
-          </div>
+          </Dialog>
         );
       })()}
       {critical && (
-        <div className="modal-backdrop">
-          <div className="modal announcements__detail">
+        <Dialog
+          open
+          onClose={() => undefined}
+          className="modal announcements__detail"
+          ariaLabel={titleOf(critical)}
+          closeOnBackdrop={false}
+          closeOnEscape={false}
+        >
             <h3 className="modal__title">{titleOf(critical)}</h3>
             <div className="modal__body">
               {bodyOf(critical) ? (
@@ -189,8 +199,7 @@ export default function AnnouncementBell() {
                 {t("announcements:acknowledge")}
               </button>
             </div>
-          </div>
-        </div>
+        </Dialog>
       )}
       <AnnouncementManager
         open={managerOpen}

@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { formatDate } from "../i18n/utils";
 import { TEMPLATE_LIST } from "./TemplatePicker";
+import Dialog from "./Dialog";
+import AsyncState from "./AsyncState";
 
 export interface ManageAnnouncement {
   id: string;
@@ -73,12 +75,22 @@ export default function AnnouncementManager({ open, onClose, onChanged }: Props)
   });
   const [status, setStatus] = useState("");
   const [deleteTarget, setDeleteTarget] = useState<ManageAnnouncement | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [loadError, setLoadError] = useState("");
 
-  const load = useCallback(() => {
-    fetch("/api/announcements/manage", { credentials: "include" })
-      .then((r) => (r.ok ? r.json() : { items: [] }))
-      .then((d: { items: ManageAnnouncement[] }) => setItems(d.items ?? []))
-      .catch(() => undefined);
+  const load = useCallback(async () => {
+    setLoading(true);
+    setLoadError("");
+    try {
+      const r = await fetch("/api/announcements/manage", { credentials: "include" });
+      const d: { items: ManageAnnouncement[] } = r.ok ? await r.json() : { items: [] };
+      setItems(d.items ?? []);
+    } catch (e) {
+      setItems([]);
+      setLoadError(e instanceof Error ? e.message : "");
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
   useEffect(() => {
@@ -86,7 +98,7 @@ export default function AnnouncementManager({ open, onClose, onChanged }: Props)
       setEditing(null);
       setStatus("");
       setDeleteTarget(null);
-      load();
+      void load();
     }
   }, [open, load]);
 
@@ -207,8 +219,7 @@ export default function AnnouncementManager({ open, onClose, onChanged }: Props)
   };
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
-      <div className="modal announcement-manager" onClick={(e) => e.stopPropagation()}>
+    <Dialog open onClose={onClose} className="modal announcement-manager">
         <div className="modal__header">
           <h2>{t("announcements:manager.title")}</h2>
           <button className="link" onClick={onClose}>
@@ -224,7 +235,17 @@ export default function AnnouncementManager({ open, onClose, onChanged }: Props)
                   {t("announcements:manager.new")}
                 </button>
               </div>
-              {items.length === 0 ? (
+              {loadError ? (
+                <AsyncState
+                  kind="error"
+                  title={t("announcements:manager.loadFailed")}
+                  detail={loadError}
+                  actionLabel={t("common.refresh")}
+                  onAction={() => void load()}
+                />
+              ) : loading && items.length === 0 ? (
+                <AsyncState kind="loading" title={t("announcements:manager.loading")} />
+              ) : items.length === 0 ? (
                 <div className="announcements__empty">{t("announcements:manager.noItems")}</div>
               ) : (
                 <div className="announcement-manager__list">
@@ -393,7 +414,6 @@ export default function AnnouncementManager({ open, onClose, onChanged }: Props)
             </div>
           </div>
         )}
-      </div>
-    </div>
+    </Dialog>
   );
 }

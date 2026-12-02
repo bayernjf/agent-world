@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { api, type Product } from "../lib/api";
 import Tooltip from "./Tooltip";
+import Dialog from "./Dialog";
+import AsyncState from "./AsyncState";
 
 interface Props {
   open: boolean;
@@ -19,25 +21,27 @@ export default function ProductLibrary({ open, onClose }: Props) {
   const [price, setPrice] = useState("");
   const [csv, setCsv] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [loadError, setLoadError] = useState("");
   const [importResult, setImportResult] = useState<string | null>(null);
 
   const load = useCallback(async () => {
+    setLoading(true);
+    setLoadError("");
     try {
       setProducts(await api.listProducts());
-    } catch {
-      /* ignore transient failures */
+    } catch (e) {
+      setProducts([]);
+      setLoadError(e instanceof Error ? e.message : "");
+    } finally {
+      setLoading(false);
     }
   }, []);
 
   useEffect(() => {
     if (!open) return;
     void load();
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open, onClose, load]);
+  }, [open, load]);
 
   if (!open) return null;
 
@@ -64,8 +68,13 @@ export default function ProductLibrary({ open, onClose }: Props) {
   };
 
   const remove = async (id: string) => {
-    await api.deleteProduct(id);
-    await load();
+    setError(null);
+    try {
+      await api.deleteProduct(id);
+      await load();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : t("modals:productLibrary.deleteFailed"));
+    }
   };
 
   const toggleStatus = async (p: Product) => {
@@ -95,8 +104,7 @@ export default function ProductLibrary({ open, onClose }: Props) {
   };
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
-      <div className="modal modal--wide" onClick={(e) => e.stopPropagation()}>
+    <Dialog open={open} onClose={onClose} className="modal modal--wide">
         <div className="modal__header">
           <h2>{t("modals:productLibrary.title")}</h2>
           <Tooltip content={t("common.close")}>
@@ -144,6 +152,17 @@ export default function ProductLibrary({ open, onClose }: Props) {
             </button>
           </div>
 
+          {loadError ? (
+            <AsyncState
+              kind="error"
+              title={t("modals:productLibrary.loadFailed")}
+              detail={loadError}
+              actionLabel={t("common.refresh")}
+              onAction={() => void load()}
+            />
+          ) : loading && products.length === 0 ? (
+            <AsyncState kind="loading" title={t("modals:productLibrary.loading")} />
+          ) : (
           <table className="product-table">
             <thead>
               <tr>
@@ -188,6 +207,7 @@ export default function ProductLibrary({ open, onClose }: Props) {
               ))}
             </tbody>
           </table>
+          )}
 
           <div className="csv-import">
             <p className="muted">{t("modals:productLibrary.csvHint")}</p>
@@ -209,7 +229,6 @@ export default function ProductLibrary({ open, onClose }: Props) {
 
           {error && <div className="error-text">{error}</div>}
         </div>
-      </div>
-    </div>
+    </Dialog>
   );
 }

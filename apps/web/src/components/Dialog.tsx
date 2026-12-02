@@ -3,6 +3,7 @@ import {
   useId,
   useRef,
   type CSSProperties,
+  type KeyboardEventHandler,
   type ReactNode,
   type RefObject,
 } from "react";
@@ -46,6 +47,12 @@ export interface DialogProps {
   style?: CSSProperties;
   /** Element that should receive focus first; defaults to the first field/button. */
   initialFocusRef?: RefObject<HTMLElement | null>;
+  /** Exposes the dialog surface, for owners that manage focus or measure it. */
+  panelRef?: RefObject<HTMLElement | null>;
+  /** Owner-level key handling, e.g. a panel that owns single-key shortcuts. */
+  onKeyDown?: KeyboardEventHandler<HTMLDivElement>;
+  /** Test id for the backdrop element. */
+  testId?: string;
   /** Stable trigger to focus when the dialog closes (if the opener unmounts). */
   returnFocusRef?: RefObject<HTMLElement | null>;
   closeOnBackdrop?: boolean;
@@ -62,6 +69,9 @@ export default function Dialog({
   style,
   initialFocusRef,
   returnFocusRef,
+  panelRef,
+  onKeyDown,
+  testId,
   closeOnBackdrop = true,
   closeOnEscape = true,
 }: DialogProps) {
@@ -110,7 +120,7 @@ export default function Dialog({
     };
     const raf = requestAnimationFrame(focusInitial);
 
-    const onKeyDown = (event: KeyboardEvent) => {
+    const handleKeyDown = (event: KeyboardEvent) => {
       if (!isTop()) return;
       if (event.key === "Escape" && closeOnEscape) {
         event.preventDefault();
@@ -137,11 +147,11 @@ export default function Dialog({
       }
     };
 
-    window.addEventListener("keydown", onKeyDown, true);
+    window.addEventListener("keydown", handleKeyDown, true);
 
     return () => {
       cancelAnimationFrame(raf);
-      window.removeEventListener("keydown", onKeyDown, true);
+      window.removeEventListener("keydown", handleKeyDown, true);
       const stackIndex = dialogStack.lastIndexOf(dialogId);
       if (stackIndex >= 0) dialogStack.splice(stackIndex, 1);
       if (dialogStack.length === 0) {
@@ -159,6 +169,7 @@ export default function Dialog({
   return (
     <div
       className={backdropClassName}
+      data-testid={testId}
       onClick={
         closeOnBackdrop
           ? (event) => {
@@ -168,12 +179,16 @@ export default function Dialog({
       }
     >
       <div
-        ref={dialogRef}
+        ref={(node) => {
+          dialogRef.current = node;
+          if (panelRef) panelRef.current = node;
+        }}
         className={className}
         style={style}
         role="dialog"
         aria-modal="true"
         tabIndex={-1}
+        onKeyDown={onKeyDown}
         onClick={(event) => event.stopPropagation()}
       >
         {children}

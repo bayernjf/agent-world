@@ -37,7 +37,9 @@
     "badgeGraph": "Pipeline-targeted",
     "save": "Save",
     "saved": "Saved",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "loading": "Loading announcements…",
+    "loadFailed": "Failed to load announcements"
   },
   "alerts": {
     "templateBadge": "Notice",

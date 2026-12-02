@@ -1,6 +1,6 @@
-import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import Tooltip from "./Tooltip";
+import Dialog from "./Dialog";
 
 interface Props {
   open: boolean;
@@ -273,23 +273,11 @@ const GROUPS: GlossaryGroup[] = [
 
 export default function GlossaryModal({ open, onClose }: Props) {
   const { t } = useTranslation();
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
 
   if (!open) return null;
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
-      <div
-        className="modal modal--wide glossary"
-        onClick={(e) => e.stopPropagation()}
-      >
+    <Dialog open onClose={onClose} className="modal modal--wide glossary">
         <div className="modal__header">
           <h2>{t("modals:glossary.comparisonTitle")}</h2>
           <Tooltip content={t("common.close")}>
@@ -331,7 +319,6 @@ export default function GlossaryModal({ open, onClose }: Props) {
           ))}
           <p className="muted glossary__foot">{t("modals:glossary.foot")}</p>
         </div>
-      </div>
-    </div>
+    </Dialog>
   );
 }
