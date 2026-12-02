@@ -68,25 +68,28 @@ export function useGraphLibrary(): GraphLibrary {
   const [pendingReviews, setPendingReviews] = useState(0);
 
   /** Case-insensitive, trimmed duplicate check across the local graph list. */
-  const nameTaken = (name: string, excludeId?: string): GraphSummary | null => {
-    const target = name.trim().toLowerCase();
-    if (!target) return null;
-    return (
-      graphs.find(
-        (g) => g.id !== excludeId && g.name.trim().toLowerCase() === target,
-      ) ?? null
-    );
-  };
+  const nameTaken = useCallback(
+    (name: string, excludeId?: string): GraphSummary | null => {
+      const target = name.trim().toLowerCase();
+      if (!target) return null;
+      return (
+        graphs.find(
+          (g) => g.id !== excludeId && g.name.trim().toLowerCase() === target,
+        ) ?? null
+      );
+    },
+    [graphs],
+  );
 
   /** Surface a friendly "name already used" message and bail. */
-  const reportDuplicate = (
-    name: string,
-    dup: { name: string } | null,
-  ): boolean => {
-    if (!dup) return false;
-    showError(t("common:app.duplicateName", { name }));
-    return true;
-  };
+  const reportDuplicate = useCallback(
+    (name: string, dup: { name: string } | null): boolean => {
+      if (!dup) return false;
+      showError(t("common:app.duplicateName", { name }));
+      return true;
+    },
+    [t],
+  );
 
   const refreshGraphs = useCallback(async () => {
     try {
@@ -191,7 +194,7 @@ export function useGraphLibrary(): GraphLibrary {
         showError(String(e));
       }
     },
-    [refreshGraphs, reset, setGraph, graphs, nameTaken],
+    [refreshGraphs, reset, setGraph, graphs, nameTaken, reportDuplicate],
   );
 
   const duplicateGraph = useCallback(
@@ -236,7 +239,7 @@ export function useGraphLibrary(): GraphLibrary {
         showError(String(e));
       }
     },
-    [graph, refreshGraphs, setGraph, flushSave, nameTaken],
+    [graph, refreshGraphs, setGraph, flushSave, nameTaken, reportDuplicate],
   );
 
   const confirmDelete = useCallback(async () => {

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { formatDateTime, formatNumber } from "../i18n/utils";
 import { useToast } from "../store/toast";
@@ -44,11 +44,7 @@ export default function RunCompare({ open, graphId, onClose }: Props) {
   const [outputsB, setOutputsB] = useState<NodeOutput[]>([]);
   const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
-    if (open && graphId) loadRuns();
-  }, [open, graphId]);
-
-  async function loadRuns() {
+  const loadRuns = useCallback(async () => {
     try {
       const res = await fetch(`/api/runs?graphId=${graphId}&limit=50`);
       const data = await res.json();
@@ -56,7 +52,11 @@ export default function RunCompare({ open, graphId, onClose }: Props) {
     } catch {
       setRuns([]);
     }
-  }
+  }, [graphId]);
+
+  useEffect(() => {
+    if (open && graphId) loadRuns();
+  }, [open, graphId, loadRuns]);
 
   async function compare() {
     if (!runA || !runB) return;

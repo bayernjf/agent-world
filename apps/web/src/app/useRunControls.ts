@@ -4,7 +4,7 @@
  * subscribes to the same graph/run stores App.tsx did, so the save-then-start
  * sequence and the 402 upgrade gate are unchanged.
  */
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { Dispatch, SetStateAction } from "react";
 import { useTranslation } from "react-i18next";
 import type { Diagnostic, FormConnector } from "@agent-world/core";
@@ -39,6 +39,8 @@ export interface RunControls {
 
 export function useRunControls(): RunControls {
   const { t } = useTranslation();
+  const tRef = useRef(t);
+  tRef.current = t;
   const graph = useGraph((s) => s.graph);
   const flushSave = useGraph((s) => s.flushSave);
   const connect = useRun((s) => s.connect);
@@ -70,7 +72,7 @@ export function useRunControls(): RunControls {
           setDiagnostics([
             {
               severity: "error",
-              message: t("common:app.compileFailed", { error: String(e) }),
+              message: tRef.current("common:app.compileFailed", { error: String(e) }),
             },
           ]);
           setCanRun(false);
@@ -80,8 +82,8 @@ export function useRunControls(): RunControls {
       cancelled = true;
       clearTimeout(timer);
     };
-    // The original effect deliberately omits `t`: a language switch must not
-    // re-trigger a compile round-trip.
+    // The effect deliberately keys on graph only: a language switch must not
+    // re-trigger a compile round-trip; tRef keeps the error text current.
   }, [graph]);
 
   // 4B.4: collect form-connector fields from every source node, if any.

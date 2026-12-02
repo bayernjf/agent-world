@@ -64,7 +64,7 @@ export default function GuidedTour() {
       prevViewRef.current = null;
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeTourId]);
+  }, [activeTourId, setViewMode, def?.onStart, viewMode]);
 
   // Compute card + spotlight geometry for the current step.
   useLayoutEffect(() => {
@@ -144,13 +144,15 @@ export default function GuidedTour() {
       window.removeEventListener("scroll", reflow, true);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeTourId, index]);
+  }, [step, active]);
 
   // Move focus to the primary button when a step opens; simple Tab trap.
   useEffect(() => {
+    // step is read to refocus the primary action on every tour step.
+    void step;
     if (!active) return;
     primaryRef.current?.focus();
-  }, [active, index]);
+  }, [active, step]);
 
   const onKeyDown = useCallback(
     (e: React.KeyboardEvent) => {

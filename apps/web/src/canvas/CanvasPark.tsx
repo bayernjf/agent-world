@@ -792,6 +792,9 @@ export default function CanvasPark({
     const st = parkRef.current;
     if (!st) return;
 
+    // overrideVersion is intentionally read so a drag-end bump re-runs this sync.
+    void overrideVersion;
+
     // 1. compute layout, then apply manual drag overrides (B1 persistence)
     const layout = parkLayout(factories);
     for (const [id, pos] of overridesRef.current) {
@@ -931,7 +934,6 @@ export default function CanvasPark({
         st.crossTrucks.push({ line, mesh, phase });
       }
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [factories, overrideVersion, crossEdges]);
 
   // Drop the selection if its factory disappeared.

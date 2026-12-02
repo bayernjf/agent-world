@@ -133,3 +133,12 @@
 - 对比度：`#52646f` on 白 6.16、on `#eef1f3` 5.43、on `#e4e8eb` 5.00；`#8a5a00` on `#e4e8eb` 4.81。
 - 复测：1280 与 768 已登录 onboarding axe 均 0 violations；`typecheck` 通过、114 文件 / 2078 测试通过、`build` 通过、`lint` 退出 0（57 warnings）。
 - 提交：`fix(web): lift light-theme text contrast to AA`。
+
+### 原保留项清零（2026-12-02）
+
+- **画布 viewBox 响应式**：`apps/web/src/canvas/board.ts` 新增 `boardViewBox(stage)`，保持 1440×640 逻辑板不变，按舞台宽高比向上下或左右对称扩展 viewBox；`Canvas.tsx` 用 `ResizeObserver` 更新 viewBox，backdrop 与 pan-surface 覆盖扩展区域；`Minimap.tsx` 的可见矩形改用扩展后的 viewBox 计算。新增 `board.test.ts` 4 例（原生、窄高、超宽、未测量回退）；E2E 在 1024×768 与 1600×600 下断言 viewBox 比例与 SVG 实际比例一致、窄高时高度 >640 且 y<0、超宽时宽度 >1440 且 x<0。
+- **lint warnings 清零**：`pnpm lint`（biome）从 57 条 `useExhaustiveDependencies` 降到 0 warnings；自动修复 21 个文件后，手工把 `nameTaken/reportDuplicate/groupByGroup/runItem/acceptFile/setMainTab/triggerTabFlash/load/loadRuns` 等包 `useCallback`，并用 `tRef`/`void dep` 保留 mount-once 与语义依赖。`Canvas3D` 的 mount-once effect 保留 1 处带理由的 `biome-ignore`（场景初始化只读一次相机/viewport，后续由 graph-sync effect 接管）。
+- **回归修复**：`ProductGallery` 切过滤器重新拉取的行为由测试锁定，effect 恢复 `[open, filter, load]`；`CanvasPark` 的 `overrideVersion`、`ProtectedRoute` 的 `attempt` 仍在 deps 中并显式 `void`，拖拽结束/改密后重新同步不丢。
+- **门禁**：`npx tsc -p apps/web/tsconfig.json --noEmit` 通过；`pnpm -C apps/web test` 115 文件 / 2082 测试全过；`pnpm -C apps/web build` 通过（保留既有 >500kB chunk 提示）；`pnpm lint` 0 warnings（仅 2 条 biome 配置 schema info）；`pnpm e2e` 6/6 通过（含新增 viewBox 用例）。
+
+- **提交**：`fix(web): make canvas viewBox responsive and clear lint warnings`。

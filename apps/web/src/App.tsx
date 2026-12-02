@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import Canvas, { type Mode } from "./canvas/Canvas";
@@ -113,6 +113,8 @@ export default function App() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [settingsTab, setSettingsTab] = useState<SettingsTab | undefined>(undefined);
   const navigate = useNavigate();
+  const tRef = useRef(t);
+  tRef.current = t;
   // M3 S6 A5: on a full-page return from Stripe Checkout/Portal (?billing=…),
   // open the billing settings tab + toast once, then strip the marker so a
   // refresh does not re-fire it. Runs once on mount.
@@ -122,13 +124,12 @@ export default function App() {
     if (marker === "success") {
       setSettingsTab("billing");
       setSettingsOpen(true);
-      useToast.getState().show(t("billing:stripe.returnSuccess"), { ttlMs: 8000 });
+      useToast.getState().show(tRef.current("billing:stripe.returnSuccess"), { ttlMs: 8000 });
     } else if (marker === "cancel") {
-      useToast.getState().show(t("billing:stripe.returnCancel"), { ttlMs: 6000 });
+      useToast.getState().show(tRef.current("billing:stripe.returnCancel"), { ttlMs: 6000 });
     }
     navigate("/", { replace: true });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [navigate]);
   const {
     newGraphOpen, setNewGraphOpen, graphs, deleteTarget, setDeleteTarget,
     shareTargetId, setShareTargetId, graphsReady, pendingReviews,
@@ -260,14 +261,14 @@ export default function App() {
   // Deselecting still collapses the panel.
   useEffect(() => {
     if (!selectedId) setInspectorCollapsed(true);
-  }, [selectedId]);
+  }, [selectedId, setInspectorCollapsed]);
 
   useEffect(() => {
     if (inspectorOpen) {
       setInspectorCollapsed(false);
       useGraph.getState().setInspectorOpen(false);
     }
-  }, [inspectorOpen]);
+  }, [inspectorOpen, setInspectorCollapsed]);
 
   const commandItems = buildCommandItems({
     t,

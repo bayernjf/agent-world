@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { formatDateTime } from "../i18n/utils";
 import type { Graph } from "@agent-world/core";
@@ -63,11 +63,7 @@ export default function VersionPanel({ open, graphId, graphName, onClose, onRest
   const [diffLoading, setDiffLoading] = useState(false);
   const confirm = useConfirmAction();
 
-  useEffect(() => {
-    if (open && graphId) load();
-  }, [open, graphId]);
-
-  async function load() {
+  const load = useCallback(async () => {
     setLoading(true);
     setLoadError("");
     try {
@@ -85,7 +81,11 @@ export default function VersionPanel({ open, graphId, graphName, onClose, onRest
     } finally {
       setLoading(false);
     }
-  }
+  }, [graphId, t]);
+
+  useEffect(() => {
+    if (open && graphId) load();
+  }, [open, graphId, load]);
 
   async function saveVersion() {
     if (!newName.trim()) {

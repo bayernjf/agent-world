@@ -68,7 +68,7 @@ export default function ParkScheduleAxis({ plans, factories, cronState, onResche
     return evs.sort((a, b) => a.at - b.at);
     // windowEnd derives from nowMs; re-run when the clock / inputs change.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [plans, factories, cronState, nowMs]);
+  }, [plans, factories, cronState, nowMs, windowEnd]);
 
   if (events.length === 0) {
     return (

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import Dialog from "./Dialog";
 
@@ -68,6 +68,18 @@ export default function CommandPalette({ open, onClose, items }: Props) {
     }
   }, [open]);
 
+  const groupByGroup = useCallback(
+    (list: CommandItem[]): { label: string; items: CommandItem[] }[] => {
+      const out: { label: string; items: CommandItem[] }[] = [];
+      for (const g of GROUP_ORDER) {
+        const inGroup = list.filter((it) => it.group === g);
+        if (inGroup.length) out.push({ label: t(GROUP_LABELS[g]), items: inGroup });
+      }
+      return out;
+    },
+    [t],
+  );
+
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) {
@@ -90,16 +102,19 @@ export default function CommandPalette({ open, onClose, items }: Props) {
       return hay.includes(q);
     });
     return { sections: groupByGroup(matches), flat: matches };
-  }, [items, query, recents, t]);
+  }, [items, query, recents, t, groupByGroup]);
 
-  function groupByGroup(list: CommandItem[]): { label: string; items: CommandItem[] }[] {
-    const out: { label: string; items: CommandItem[] }[] = [];
-    for (const g of GROUP_ORDER) {
-      const inGroup = list.filter((it) => it.group === g);
-      if (inGroup.length) out.push({ label: t(GROUP_LABELS[g]), items: inGroup });
-    }
-    return out;
-  }
+  const runItem = useCallback(
+    (item: CommandItem) => {
+      const nextRecents = [item.id, ...recents.filter((id) => id !== item.id)].slice(0, 6);
+      setRecents(nextRecents);
+      saveRecents(nextRecents);
+      onClose();
+      // Defer to next tick so the modal closes before the action runs.
+      requestAnimationFrame(() => item.onSelect());
+    },
+    [recents, onClose],
+  );
 
   useEffect(() => {
     if (!open) return;
@@ -119,26 +134,13 @@ export default function CommandPalette({ open, onClose, items }: Props) {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, filtered, active]);
-
-  useEffect(() => {
-    setActive(0);
-  }, [query]);
+  }, [open, filtered, active, runItem]);
 
   useEffect(() => {
     if (!listRef.current) return;
     const el = listRef.current.querySelector<HTMLElement>(`[data-cmd-index="${active}"]`);
     if (el) el.scrollIntoView({ block: "nearest" });
   }, [active]);
-
-  function runItem(item: CommandItem) {
-    const nextRecents = [item.id, ...recents.filter((id) => id !== item.id)].slice(0, 6);
-    setRecents(nextRecents);
-    saveRecents(nextRecents);
-    onClose();
-    // Defer to next tick so the modal closes before the action runs.
-    requestAnimationFrame(() => item.onSelect());
-  }
 
   if (!open) return null;
 
@@ -156,7 +158,10 @@ export default function CommandPalette({ open, onClose, items }: Props) {
           className="palette__input"
           placeholder={t("modals:commandPalette.placeholder")}
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            setActive(0);
+          }}
         />
         <div ref={listRef} className="palette__list">
           {filtered.sections.length === 0 && (

@@ -227,7 +227,7 @@ export default function Plants({
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [hoveredId, tipsEnabled]);
+  }, [hoveredId]);
 
   const tooltipLines: TooltipLine[] = hovered
     ? [

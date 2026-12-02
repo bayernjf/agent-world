@@ -12,6 +12,7 @@ export default function ProtectedRoute({ children }: { children: React.ReactNode
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
+    void attempt;
     setStatus("loading");
     fetch("/api/auth/me", { credentials: "include" })
       .then(async (res) => {

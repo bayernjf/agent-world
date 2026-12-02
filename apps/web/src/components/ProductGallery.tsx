@@ -130,6 +130,8 @@ export default function ProductGallery({ open, onClose }: Props) {
 
   // Reset whenever the modal opens or the kind filter changes.
   useEffect(() => {
+    // filter is part of the reset contract: switching tabs refetches the page.
+    void filter;
     if (open) void load(0);
   }, [open, filter, load]);
 
@@ -151,7 +153,7 @@ export default function ProductGallery({ open, onClose }: Props) {
       m.get(key)!.push(a);
     }
     return Array.from(m, ([name, arts]) => ({ name, arts }));
-  }, [filtered, view]);
+  }, [filtered, view, t]);
 
   const runGroups = useMemo(() => {
     if (view !== "run") return null;
@@ -162,7 +164,7 @@ export default function ProductGallery({ open, onClose }: Props) {
       m.get(key)!.push(r);
     }
     return Array.from(m, ([name, rs]) => ({ name, rs }));
-  }, [runs, view]);
+  }, [runs, view, t]);
 
   if (!open) return null;
 
@@ -513,7 +515,7 @@ function ArtifactDetail({
     return () => {
       cancelled = true;
     };
-  }, [a.id, url, needsFetch]);
+  }, [url, needsFetch]);
 
   const copy = async () => {
     if (text == null) return;

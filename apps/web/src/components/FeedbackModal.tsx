@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { api, type FeedbackCategory, type FeedbackContext } from "../lib/api";
 import { getLastError } from "../lib/lastError";
@@ -64,7 +64,7 @@ export default function FeedbackModal({ open, onClose }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [attachment]);
 
-  const acceptFile = (file: File) => {
+  const acceptFile = useCallback((file: File) => {
     if (!ATTACHMENT_MIMES.has(file.type)) {
       setError(t("feedback:form.screenshotInvalid"));
       return;
@@ -85,7 +85,7 @@ export default function FeedbackModal({ open, onClose }: Props) {
       setError(null);
     };
     reader.readAsDataURL(file);
-  };
+  }, [t]);
 
   // Paste-to-attach: the screenshot habit from feedback-workflow.md, productized.
   useEffect(() => {
@@ -105,7 +105,7 @@ export default function FeedbackModal({ open, onClose }: Props) {
     window.addEventListener("paste", onPaste);
     return () => window.removeEventListener("paste", onPaste);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open]);
+  }, [open, acceptFile]);
 
   if (!open) return null;
 
