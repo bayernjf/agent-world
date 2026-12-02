@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { api, type BrandAsset } from "../lib/api";
 import Tooltip from "./Tooltip";
+import Dialog from "./Dialog";
+import AsyncState from "./AsyncState";
 
 interface Props {
   open: boolean;
@@ -19,24 +21,26 @@ export default function BrandAssets({ open, onClose }: Props) {
   const [uri, setUri] = useState("");
   const [tags, setTags] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [loadError, setLoadError] = useState("");
 
   const load = useCallback(async () => {
+    setLoading(true);
+    setLoadError("");
     try {
       setAssets(await api.listBrandAssets());
-    } catch {
-      /* ignore transient failures */
+    } catch (e) {
+      setAssets([]);
+      setLoadError(e instanceof Error ? e.message : t("modals:brandAssets.loadFailed"));
+    } finally {
+      setLoading(false);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     if (!open) return;
     void load();
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open, onClose, load]);
+  }, [open, load]);
 
   if (!open) return null;
 
@@ -63,13 +67,17 @@ export default function BrandAssets({ open, onClose }: Props) {
   };
 
   const remove = async (id: string) => {
-    await api.deleteBrandAsset(id);
-    await load();
+    setError(null);
+    try {
+      await api.deleteBrandAsset(id);
+      await load();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : t("modals:brandAssets.deleteFailed"));
+    }
   };
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
-      <div className="modal modal--wide" onClick={(e) => e.stopPropagation()}>
+    <Dialog open={open} onClose={onClose} className="modal modal--wide">
         <div className="modal__header">
           <h2>{t("modals:brandAssets.title")}</h2>
           <Tooltip content={t("common.close")}>
@@ -113,6 +121,17 @@ export default function BrandAssets({ open, onClose }: Props) {
             </button>
           </div>
 
+          {loadError ? (
+            <AsyncState
+              kind="error"
+              title={t("modals:brandAssets.loadFailed")}
+              detail={loadError}
+              actionLabel={t("common.refresh")}
+              onAction={() => void load()}
+            />
+          ) : loading && assets.length === 0 ? (
+            <AsyncState kind="loading" title={t("modals:brandAssets.loading")} />
+          ) : (
           <ul className="brand-list">
             {assets.length === 0 && <li className="muted">{t("modals:brandAssets.empty")}</li>}
             {assets.map((a) => (
@@ -129,10 +148,10 @@ export default function BrandAssets({ open, onClose }: Props) {
               </li>
             ))}
           </ul>
+          )}
 
           {error && <div className="error-text">{error}</div>}
         </div>
-      </div>
-    </div>
+    </Dialog>
   );
 }

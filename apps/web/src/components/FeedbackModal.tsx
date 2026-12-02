@@ -4,6 +4,7 @@ import { api, type FeedbackCategory, type FeedbackContext } from "../lib/api";
 import { getLastError } from "../lib/lastError";
 import { useRun } from "../store/run";
 import { useToast } from "../store/toast";
+import Dialog from "./Dialog";
 
 interface Props {
   open: boolean;
@@ -147,8 +148,7 @@ export default function FeedbackModal({ open, onClose }: Props) {
   };
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
-      <div className="modal feedback-modal" onClick={(e) => e.stopPropagation()}>
+    <Dialog open={open} onClose={onClose} className="modal feedback-modal">
         <div className="modal__header">
           <h2>{t("feedback:form.title")}</h2>
         </div>
@@ -161,7 +161,7 @@ export default function FeedbackModal({ open, onClose }: Props) {
               placeholder={t("feedback:form.messagePlaceholder")}
               onChange={(e) => setMessage(e.target.value)}
               maxLength={2000}
-              autoFocus
+              data-autofocus
             />
           </label>
 
@@ -227,7 +227,6 @@ export default function FeedbackModal({ open, onClose }: Props) {
             </button>
           </div>
         </form>
-      </div>
-    </div>
+    </Dialog>
   );
 }

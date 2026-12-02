@@ -3775,7 +3775,8 @@ select {
   position: fixed;
   inset: 0;
   background: rgba(0, 0, 0, 0.55);
-  z-index: 60;
+  /* Stacked above the product-gallery dialog it opens from. */
+  z-index: calc(var(--z-modal) + 10);
   display: flex;
   align-items: center;
   justify-content: center;

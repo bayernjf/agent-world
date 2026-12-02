@@ -303,7 +303,7 @@ describe("CommandPalette", () => {
     it("点击背景调用 onClose", () => {
       const { onClose } = renderPalette();
       const backdrop = document.querySelector(".modal-backdrop")!;
-      fireEvent.mouseDown(backdrop);
+      fireEvent.click(backdrop);
       expect(onClose).toHaveBeenCalledTimes(1);
     });
 

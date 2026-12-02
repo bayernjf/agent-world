@@ -317,6 +317,9 @@
     "empty": "暂无素材，先在下方添加。",
     "delete": "删除",
     "addFailed": "添加失败",
+    "deleteFailed": "删除失败",
+    "loading": "加载中…",
+    "loadFailed": "品牌素材加载失败",
     "types": {
       "logo": "Logo",
       "image": "图片",
@@ -387,7 +390,9 @@
       "4": "四",
       "5": "五",
       "6": "六"
-    }
+    },
+    "loading": "加载中…",
+    "loadFailed": "内容日历加载失败"
   },
   "performance": {
     "title": "效果数据",
@@ -432,6 +437,8 @@
     "windowToday": "今日",
     "windowAll": "全部",
     "refresh": "刷新",
+    "loading": "加载中…",
+    "loadFailed": "运营数据加载失败",
     "generatedAt": "更新于 {{time}}",
     "summary": {
       "total": "总运行",

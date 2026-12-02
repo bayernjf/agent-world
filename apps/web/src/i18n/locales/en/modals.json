@@ -317,6 +317,9 @@
     "empty": "No assets yet — add the first one below.",
     "delete": "Delete",
     "addFailed": "Could not add the asset",
+    "deleteFailed": "Could not delete the asset",
+    "loading": "Loading…",
+    "loadFailed": "Failed to load brand assets",
     "types": {
       "logo": "Logo",
       "image": "Image",
@@ -387,7 +390,9 @@
       "4": "Thu",
       "5": "Fri",
       "6": "Sat"
-    }
+    },
+    "loading": "Loading…",
+    "loadFailed": "Failed to load the content calendar"
   },
   "performance": {
     "title": "Performance",
@@ -432,6 +437,8 @@
     "windowToday": "Today",
     "windowAll": "All time",
     "refresh": "Refresh",
+    "loading": "Loading…",
+    "loadFailed": "Failed to load operations data",
     "generatedAt": "Updated {{time}}",
     "summary": {
       "total": "Total runs",

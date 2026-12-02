@@ -4,6 +4,8 @@ import { formatNumber, formatDateTime, formatTime } from "../i18n/utils";
 import { api, type OperationsOverview } from "../lib/api";
 import { runStatusLabel } from "../lib/run-status";
 import Tooltip from "./Tooltip";
+import Dialog from "./Dialog";
+import AsyncState from "./AsyncState";
 
 interface Props {
   open: boolean;
@@ -88,15 +90,8 @@ export default function OperationsDashboard({
     if (!open) return;
     void load();
     const timer = setInterval(() => void load(), POLL_MS);
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => {
-      clearInterval(timer);
-      window.removeEventListener("keydown", onKey);
-    };
-  }, [open, onClose, load]);
+    return () => clearInterval(timer);
+  }, [open, load]);
 
   const attention = useMemo(
     () => (data ? data.graphs.filter((g) => g.failed > 0 || g.tripped > 0) : []),
@@ -130,8 +125,7 @@ export default function OperationsDashboard({
   };
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
-      <div className="modal modal--wide ops" onClick={(e) => e.stopPropagation()}>
+    <Dialog open={open} onClose={onClose} className="modal modal--wide ops">
         <div className="modal__header">
           <div>
             <h2>{t("modals:operations.title")}</h2>
@@ -173,6 +167,18 @@ export default function OperationsDashboard({
         </div>
 
         <div className="modal__body">
+          {!data && error ? (
+            <AsyncState
+              kind="error"
+              title={t("modals:operations.loadFailed")}
+              detail={error}
+              actionLabel={t("common.refresh")}
+              onAction={() => void load()}
+            />
+          ) : !data ? (
+            <AsyncState kind="loading" title={t("modals:operations.loading")} />
+          ) : (
+          <>
           {error && <div className="error-text">{error}</div>}
 
           {/* Hub links to the other operations views */}
@@ -295,8 +301,9 @@ export default function OperationsDashboard({
               );
             })}
           </div>
+          </>
+          )}
         </div>
-      </div>
-    </div>
+    </Dialog>
   );
 }

@@ -1,4 +1,4 @@
-import { act, render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { act, render, screen, fireEvent, waitFor, within } from "@testing-library/react";
 import { api } from "../lib/api";
 import type { OperationsOverview } from "../lib/api";
 import OperationsDashboard from "./OperationsDashboard";
@@ -125,5 +125,18 @@ describe("OperationsDashboard (RTS phase A4)", () => {
     });
     await renderDash();
     expect(await screen.findByText(/还没有产线/)).toBeInTheDocument();
+  });
+
+  it("首次加载失败显示错误与刷新入口，不渲染空工作台", async () => {
+    mockOverview.mockRejectedValueOnce(new Error("boom")).mockResolvedValueOnce(mkOverview());
+    await renderDash();
+    const alert = await screen.findByRole("alert");
+    expect(within(alert).getByText("运营数据加载失败")).toBeInTheDocument();
+    expect(screen.queryByText(/还没有产线/)).not.toBeInTheDocument();
+
+    fireEvent.click(within(alert).getByRole("button", { name: "刷新" }));
+    await waitFor(() =>
+      expect(screen.getAllByText("失败产线").length).toBeGreaterThanOrEqual(1),
+    );
   });
 });

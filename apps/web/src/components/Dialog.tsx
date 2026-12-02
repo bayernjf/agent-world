@@ -39,6 +39,8 @@ export interface DialogProps {
   children: ReactNode;
   /** Surface class, e.g. "modal modal--wide" or "modal-confirm". */
   className?: string;
+  /** Backdrop class; override for bespoke shells such as "gallery-detail". */
+  backdropClassName?: string;
   /** Optional explicit name when the dialog has no visible heading. */
   ariaLabel?: string;
   style?: CSSProperties;
@@ -55,6 +57,7 @@ export default function Dialog({
   onClose,
   children,
   className = "modal",
+  backdropClassName = "modal-backdrop",
   ariaLabel,
   style,
   initialFocusRef,
@@ -155,7 +158,7 @@ export default function Dialog({
 
   return (
     <div
-      className="modal-backdrop"
+      className={backdropClassName}
       onClick={
         closeOnBackdrop
           ? (event) => {

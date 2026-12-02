@@ -141,4 +141,18 @@ describe("BrandAssets", () => {
     fireEvent.click(document.querySelector(".modal-backdrop")!);
     expect(onClose).toHaveBeenCalledTimes(2);
   });
+
+  describe("加载失败", () => {
+    it("显示错误与刷新入口，不伪装成空态", async () => {
+      mockList.mockRejectedValueOnce(new Error("boom")).mockResolvedValueOnce([mkAsset()]);
+      render(<BrandAssets open onClose={vi.fn()} />);
+      await waitFor(() => expect(screen.getByRole("alert")).toBeInTheDocument());
+      expect(screen.getByText("品牌素材加载失败")).toBeInTheDocument();
+      expect(screen.getByText("boom")).toBeInTheDocument();
+      expect(screen.queryByText("暂无素材，先在下方添加。")).not.toBeInTheDocument();
+
+      fireEvent.click(screen.getByRole("button", { name: "刷新" }));
+      await waitFor(() => expect(screen.getByText("主视觉")).toBeInTheDocument());
+    });
+  });
 });

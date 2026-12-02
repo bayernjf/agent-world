@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { api, type ContentPlan } from "../lib/api";
 import Tooltip from "./Tooltip";
+import Dialog from "./Dialog";
+import AsyncState from "./AsyncState";
 
 interface Props {
   open: boolean;
@@ -24,26 +26,28 @@ export default function CalendarView({ open, onClose }: Props) {
   });
   const [plans, setPlans] = useState<ContentPlan[]>([]);
   const [editing, setEditing] = useState<{ date: Date; plan: ContentPlan | null } | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [loadError, setLoadError] = useState("");
 
   const load = useCallback(async () => {
+    setLoading(true);
+    setLoadError("");
     try {
       const from = new Date(cursor.getFullYear(), cursor.getMonth(), 1).getTime();
       const to = new Date(cursor.getFullYear(), cursor.getMonth() + 1, 0, 23, 59, 59).getTime();
       setPlans(await api.listPlans(from, to));
-    } catch {
-      /* ignore transient failures */
+    } catch (e) {
+      setPlans([]);
+      setLoadError(e instanceof Error ? e.message : t("modals:calendar.loadFailed"));
+    } finally {
+      setLoading(false);
     }
-  }, [cursor]);
+  }, [cursor, t]);
 
   useEffect(() => {
     if (!open) return;
     void load();
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open, onClose, load]);
+  }, [open, load]);
 
   const grid = useMemo(() => {
     const first = new Date(cursor.getFullYear(), cursor.getMonth(), 1);
@@ -79,8 +83,8 @@ export default function CalendarView({ open, onClose }: Props) {
   const weekdayKey = (d: number) => t(`modals:calendar.weekdays.${d}`);
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
-      <div className="modal modal--wide" onClick={(e) => e.stopPropagation()}>
+    <>
+    <Dialog open={open} onClose={onClose} className="modal modal--wide">
         <div className="modal__header">
           <h2>{t("modals:calendar.title")}</h2>
           <div className="calendar-nav">
@@ -106,6 +110,17 @@ export default function CalendarView({ open, onClose }: Props) {
               </div>
             ))}
           </div>
+          {loadError ? (
+            <AsyncState
+              kind="error"
+              title={t("modals:calendar.loadFailed")}
+              detail={loadError}
+              actionLabel={t("common.refresh")}
+              onAction={() => void load()}
+            />
+          ) : loading && plans.length === 0 ? (
+            <AsyncState kind="loading" title={t("modals:calendar.loading")} />
+          ) : (
           <div className="calendar-grid">
             {grid.map((day, i) => {
               if (!day) return <div key={`empty-${i}`} className="calendar-cell calendar-cell--empty" />;
@@ -134,8 +149,9 @@ export default function CalendarView({ open, onClose }: Props) {
               );
             })}
           </div>
+          )}
         </div>
-      </div>
+    </Dialog>
 
       {editing && (
         <PlanDrawer
@@ -148,7 +164,7 @@ export default function CalendarView({ open, onClose }: Props) {
           }}
         />
       )}
-    </div>
+    </>
   );
 }
 
@@ -198,8 +214,7 @@ function PlanDrawer({
   };
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
-      <div className="modal" onClick={(e) => e.stopPropagation()}>
+    <Dialog open onClose={onClose} className="modal">
         <div className="modal__header">
           <h2>{plan ? t("modals:calendar.editTitle") : t("modals:calendar.addTitle")}</h2>
           <Tooltip content={t("common.close")}>
@@ -243,7 +258,6 @@ function PlanDrawer({
             </button>
           </div>
         </div>
-      </div>
-    </div>
+    </Dialog>
   );
 }

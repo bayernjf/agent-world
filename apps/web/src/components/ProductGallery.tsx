@@ -16,6 +16,7 @@ import { useTranslation } from "react-i18next";
 import { formatShortDateTime } from "../i18n/utils";
 import Tooltip from "./Tooltip";
 import AsyncState from "./AsyncState";
+import Dialog from "./Dialog";
 
 interface Props {
   open: boolean;
@@ -136,15 +137,6 @@ export default function ProductGallery({ open, onClose }: Props) {
     if (open && view === "run") void loadRuns(0);
   }, [open, view, loadRuns]);
 
-  useEffect(() => {
-    if (!open || detail || viewRun) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open, detail, viewRun, onClose]);
-
   const filtered = useMemo(
     () => (filter === "all" ? items : items.filter((a) => a.kind === filter)),
     [items, filter],
@@ -175,8 +167,8 @@ export default function ProductGallery({ open, onClose }: Props) {
   if (!open) return null;
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
-      <div className="modal modal--wide" onClick={(e) => e.stopPropagation()}>
+    <>
+    <Dialog open={open} onClose={onClose} className="modal modal--wide">
         <div className="modal__header">
           <h2>{t("modals:productGallery.title")}</h2>
           <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
@@ -350,12 +342,12 @@ export default function ProductGallery({ open, onClose }: Props) {
             </div>
           )}
         </div>
-      </div>
+    </Dialog>
       {detail && <ArtifactDetail a={detail} onClose={() => setDetail(null)} />}
       {viewRun && (
         <RunProductViewer run={viewRun} onClose={() => setViewRun(null)} />
       )}
-    </div>
+    </>
   );
 }
 
@@ -523,14 +515,6 @@ function ArtifactDetail({
     };
   }, [a.id, url, needsFetch]);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
-
   const copy = async () => {
     if (text == null) return;
     try {
@@ -558,14 +542,13 @@ function ArtifactDetail({
   };
 
   return (
-    <div
-      className="gallery-detail"
-      onClick={(e) => {
-        e.stopPropagation();
-        if (e.target === e.currentTarget) onClose();
-      }}
+    <Dialog
+      open
+      onClose={onClose}
+      backdropClassName="gallery-detail"
+      className="gallery-detail__panel"
+      ariaLabel={a.label ?? a.id}
     >
-      <div className="gallery-detail__panel" role="dialog" aria-modal="true">
         <header
           className="gallery-detail__header"
           style={{ borderBottom: `2px solid ${color}` }}
@@ -724,8 +707,7 @@ function ArtifactDetail({
             {t("common.close")}
           </button>
         </footer>
-      </div>
-    </div>
+    </Dialog>
   );
 }
 
@@ -764,29 +746,16 @@ function RunProductViewer({
     };
   }, [run.id]);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
-
   const sink = data?.graph.nodes.find((n) => n.kind === "sink");
 
   return (
-    <div
-      className="gallery-detail"
-      onClick={(e) => {
-        e.stopPropagation();
-        if (e.target === e.currentTarget) onClose();
-      }}
+    <Dialog
+      open
+      onClose={onClose}
+      backdropClassName="gallery-detail"
+      className="gallery-detail__panel run-product-panel"
+      ariaLabel={run.graph_name ?? run.id}
     >
-      <div
-        className="gallery-detail__panel run-product-panel"
-        role="dialog"
-        aria-modal="true"
-      >
         <header
           className="gallery-detail__header"
           style={{ borderBottom: "2px solid var(--power)" }}
@@ -852,7 +821,6 @@ function RunProductViewer({
             />
           )}
         </div>
-      </div>
-    </div>
+    </Dialog>
   );
 }
