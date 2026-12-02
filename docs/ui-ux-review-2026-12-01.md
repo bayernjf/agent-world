@@ -144,3 +144,14 @@
 - **门禁**：`npx tsc -p apps/web/tsconfig.json --noEmit` 通过；`pnpm -C apps/web test` 115 文件 / 2082 测试全过；`pnpm -C apps/web build` 通过（保留既有 >500kB chunk 提示）；`pnpm lint` 0 warnings（仅 2 条 biome 配置 schema info）；`pnpm e2e` 6/6 通过（含新增 viewBox 用例）。
 
 - **提交**：`fix(web): make canvas viewBox responsive and clear lint warnings`。
+
+## 产品定位口径（2026-12-02 澄清）
+
+- 准确定位：**多 Agent 节点的工作流 / 产线编排与执行平台**，不是多智能体自治协作平台。
+- 证据：
+  - `README.md` 首段自述 “A visual pipeline platform for AI agents — orchestrate LLMs, tools, and quality control into production lines”。
+  - `packages/core/src/graph.ts` 的 `NodeKind` 以 `textGen`/`imageGen`/`gate`/`branch`/`map`/`loop`/`parallel`/`fanout`/`select`/`subprocess`/`human` 等图节点为调度单位。
+  - `packages/server/src/engine.parallel.test.ts`、`engine.subprocess.test.ts` 覆盖同层并发分支与子流程调用。
+  - `apps/web/src/i18n/locales/zh/modals.json` 的 onboarding 文案明确“每个 Agent 是产线上的一个节点，产出物通过管道在节点间流动”。
+- 边界：Agent 之间经边与数据流传递结果，没有自由对话、协商、角色记忆或独立 runtime；`parallel` 只表达同层并发，`subprocess` 只引用另一张已保存的图。
+- 未决：AW-03「与 zeus / atlas 的画布/编排边界归一」仍为 planned（见 `handoff.md`）；拍板前不应把本产品表述为 Tier 0 的多智能体编排中枢。
