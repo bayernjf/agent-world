@@ -97,7 +97,7 @@ export default function ControlPanel(props: Props) {
       .getSettings()
       .then(setSettings)
       .catch(() => undefined);
-  }, [saveState]);
+  }, []);
 
   const pricingConfigured = hasPricing(settings);
   // Without a unit price there is no cost to show — force token view.

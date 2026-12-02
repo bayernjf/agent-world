@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import i18n from "../i18n";
 import { formatNumber } from "../i18n/utils";
@@ -185,7 +185,7 @@ export default function RunHistory({ open, onClose, onOpen, onComparePrompt }: P
   const [errorMsg, setErrorMsg] = useState("");
   const [loadError, setLoadError] = useState("");
 
-  const load = () => {
+  const load = useCallback(() => {
     setLoading(true);
     setLoadError("");
     api
@@ -206,7 +206,7 @@ export default function RunHistory({ open, onClose, onOpen, onComparePrompt }: P
         setLoadError((error as Error).message);
       })
       .finally(() => setLoading(false));
-  };
+  }, [page, pageSize, graphId, status, debouncedQuery]);
 
   // Debounce the free-text search so each keystroke does not hit the API.
   useEffect(() => {
@@ -240,8 +240,7 @@ export default function RunHistory({ open, onClose, onOpen, onComparePrompt }: P
   useEffect(() => {
     if (!open) return;
     load();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [page, graphId, status, debouncedQuery, open]);
+  }, [open, load]);
 
   if (!open) return null;
 

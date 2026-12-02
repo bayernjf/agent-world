@@ -1,5 +1,5 @@
 import AsyncState from "./AsyncState";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { formatDateTime } from "../i18n/utils";
 import { useToast } from "../store/toast";
@@ -31,11 +31,7 @@ export default function KnowledgePanel({ open, onClose }: Props) {
   const [newTags, setNewTags] = useState("");
   const confirm = useConfirmAction();
 
-  useEffect(() => {
-    if (open) load();
-  }, [open]);
-
-  async function load() {
+  const load = useCallback(async () => {
     try {
       const res = await fetch("/api/knowledge?limit=100");
       if (!res.ok) throw new Error(`${res.status}`);
@@ -45,7 +41,11 @@ export default function KnowledgePanel({ open, onClose }: Props) {
     } catch {
       setEntries([]);
     }
-  }
+  }, []);
+
+  useEffect(() => {
+    if (open) load();
+  }, [open, load]);
 
   async function doSearch() {
     if (!query.trim()) {

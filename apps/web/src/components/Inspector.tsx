@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   CONTRACT_FIELD_TYPES,
   UNIT_LABELS,
@@ -311,23 +311,23 @@ export default function Inspector({
   }, []);
   const [tab, setTab] = useState<number | "diff">(1);
   const [mainTab, setMainTabState] = useState<MainTab>(readStoredMainTab);
-  const setMainTab = (t: MainTab) => {
+  const setMainTab = useCallback((t: MainTab) => {
     setMainTabState(t);
     try {
       localStorage.setItem(MAIN_TAB_STORE, t);
     } catch {
       /* storage unavailable (private mode) — the tab still works for this session */
     }
-  };
+  }, []);
 
   // Brief glow after E cycles the tabs, so the hidden shortcut is noticeable.
   const [tabFlash, setTabFlash] = useState(false);
   const flashTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const triggerTabFlash = () => {
+  const triggerTabFlash = useCallback(() => {
     if (flashTimer.current) clearTimeout(flashTimer.current);
     setTabFlash(true);
     flashTimer.current = setTimeout(() => setTabFlash(false), 700);
-  };
+  }, []);
   useEffect(
     () => () => {
       if (flashTimer.current) clearTimeout(flashTimer.current);
@@ -408,7 +408,7 @@ export default function Inspector({
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [mainTab, selectedId, graph, triggerTabFlash]);
+  }, [mainTab, selectedId, graph, triggerTabFlash, setMainTab]);
   // Each node kind only drives one modality, so its model select must
   // only show models matching that modality. Empty list -> the select
   // renders an "unconfigured" placeholder nudging the user to Settings, and

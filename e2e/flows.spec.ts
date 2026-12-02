@@ -56,6 +56,48 @@ async function createBlankLine(page: Page): Promise<void> {
 }
 
 test.describe("authenticated core flows (no AI)", () => {
+  test("canvas viewBox follows the stage aspect instead of letterboxing", async ({ page }) => {
+    await page.setViewportSize({ width: 1024, height: 768 });
+    await register(page, uniqueEmail());
+    await createBlankLine(page);
+
+    const svg = page.locator("svg.canvas__svg");
+    await expect(svg).toBeVisible();
+
+    const readBox = async () => {
+      const box = await svg.boundingBox();
+      const vb = (await svg.getAttribute("viewBox"))?.split(/\s+/).map(Number) ?? [];
+      expect(box).not.toBeNull();
+      expect(vb).toHaveLength(4);
+      return { stage: box as { width: number; height: number }, vb };
+    };
+
+    // Narrow viewport: keep 1440 width, grow height symmetrically.
+    await expect
+      .poll(async () => {
+        const { stage: s, vb } = await readBox();
+        return Math.abs(vb[2] / vb[3] - s.width / s.height);
+      })
+      .toBeLessThan(0.02);
+    const narrow = await readBox();
+    expect(narrow.vb[2]).toBe(1440);
+    expect(narrow.vb[3]).toBeGreaterThan(640);
+    expect(narrow.vb[1]).toBeLessThan(0);
+
+    // Ultra-wide stage: keep 640 height, grow width symmetrically.
+    await page.setViewportSize({ width: 1600, height: 600 });
+    await expect
+      .poll(async () => {
+        const { stage: s, vb } = await readBox();
+        return Math.abs(vb[2] / vb[3] - s.width / s.height);
+      })
+      .toBeLessThan(0.02);
+    const wide = await readBox();
+    expect(wide.vb[3]).toBe(640);
+    expect(wide.vb[2]).toBeGreaterThan(1440);
+    expect(wide.vb[0]).toBeLessThan(0);
+  });
+
   test("a new user registers and lands on the template onboarding screen", async ({ page }) => {
     const pageErrors: string[] = [];
     page.on("pageerror", (err) => pageErrors.push(String(err)));

@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useGraph } from "../store/graph";
 import { MAX_ZOOM, MIN_ZOOM, useCanvas, type Bounds } from "../store/canvas";
 import { PLANT_H, PLANT_W } from "../store/graph";
-import { VIEW_H, VIEW_W } from "./board";
+import { boardViewBox, VIEW_H, VIEW_W } from "./board";
 import { useViewMode } from "../store/view-mode";
 import { boardToWorld, worldToBoard } from "./iso3d";
 import Tooltip from "../components/Tooltip";
@@ -53,7 +53,7 @@ function clientToContent(
 export default function Minimap() {
   const { t } = useTranslation();
   const { graph } = useGraph();
-  const { viewport, setViewport, zoomTo, fitToBounds } = useCanvas();
+  const { viewport, setViewport, zoomTo, fitToBounds, stageSize } = useCanvas();
   const viewMode = useViewMode((s) => s.viewMode);
   const camera3dZoom = useViewMode((s) => s.camera3dZoom);
   const camera3dTarget = useViewMode((s) => s.camera3dTarget);
@@ -86,16 +86,16 @@ export default function Minimap() {
   // on the 2D viewport zoom, just like zooming in 2D.
   const effZoom = is3d ? viewport.zoom * camera3dZoom : viewport.zoom;
 
-  // Viewport in board user-space (content coords). The SVG board uses a
-  // fixed viewBox of VIEW_W × VIEW_H; letterbox fit only controls where
-  // that board sits inside the stage but never changes the viewBox itself.
-  // So the visible rectangle in content space is simply the inverted pan/zoom:
+  // Viewport in board user-space (content coords). The SVG viewBox expands the
+  // 1440×640 board to the stage aspect ratio, so the visible rectangle is the
+  // inverted viewBox/pan/zoom:
   //   rect = (viewBox - pan) / zoom
-  const vw = VIEW_W / effZoom;
-  const vh = VIEW_H / effZoom;
-  const vx = -viewport.panX / viewport.zoom;
-  const vy = -viewport.panY / viewport.zoom;
-  // Keep the view rect's true aspect (VIEW_W:VIEW_H = 2.25:1) instead of
+  const box = boardViewBox(stageSize);
+  const vw = box.width / effZoom;
+  const vh = box.height / effZoom;
+  const vx = (box.x - viewport.panX) / viewport.zoom;
+  const vy = (box.y - viewport.panY) / viewport.zoom;
+  // Keep the view rect's true aspect (the expanded viewBox) instead of
   // clamping its size to MAP: clamping made the wider axis stick to the minimap
   // edge with zero pan range, so it could only be dragged vertically. Let it
   // overflow the square minimap and clamp only its leading edge.

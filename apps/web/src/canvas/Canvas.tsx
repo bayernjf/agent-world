@@ -6,7 +6,7 @@ import { useRun, useVisibleRuntime } from "../store/run";
 import { MAX_ZOOM, MIN_ZOOM, useCanvas } from "../store/canvas";
 import { useToast } from "../store/toast";
 import { PLANT_H, PLANT_W, snap } from "../store/graph";
-import { VIEW_H, VIEW_W } from "./board";
+import { boardViewBox, VIEW_H, VIEW_W } from "./board";
 import { hiddenLaneNodeIds } from "./layout";
 import PacketLayer from "./PacketLayer";
 import Pipes from "./Pipes";
@@ -91,7 +91,7 @@ export default function Canvas({ mode, diagnostics = [] }: Props) {
   const marqueeRef = useRef<{ startX: number; startY: number; curX: number; curY: number; active: boolean; shift: boolean } | null>(null);
   const [marquee, setMarquee] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
   const [connectFrom, setConnectFrom] = useState<string | null>(null);
-  const [selectedEdgeId, setSelectedEdgeId] = useState<string | null>(null);
+  const [_selectedEdgeId, setSelectedEdgeId] = useState<string | null>(null);
   const copyRef = useRef<{ id: string; n: number } | null>(null);
   /** Spacebar held — forces canvas pan on drag (Figma-style) in any tool mode. */
   const spaceRef = useRef(false);
@@ -105,6 +105,7 @@ export default function Canvas({ mode, diagnostics = [] }: Props) {
   const hiddenNodeIds = hiddenLaneNodeIds(graph, collapsedFans);
 
   const [fit, setFitState] = useState({ scale: 1, x: 0, y: 0 });
+  const [viewBox, setViewBox] = useState({ x: 0, y: 0, width: VIEW_W, height: VIEW_H });
 
   useEffect(() => {
     const svg = svgRef.current;
@@ -115,6 +116,7 @@ export default function Canvas({ mode, diagnostics = [] }: Props) {
       setFitState(f);
       syncFit(f);
       setStageSize({ width: r.width, height: r.height });
+      setViewBox(boardViewBox(r));
     };
     measure();
     const ro = new ResizeObserver(measure);
@@ -248,7 +250,7 @@ export default function Canvas({ mode, diagnostics = [] }: Props) {
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("keyup", onKeyUp);
     };
-  }, [selectedEdgeId, removeEdge, selectedId, selectedNodeIds, selectedEdgeIds, removeNode, deleteSelected, selectAllNodes, duplicateNode, graph.nodes, fitToBounds, showToast, t]);
+  }, [selectedId, selectedNodeIds, selectedEdgeIds, deleteSelected, selectAllNodes, duplicateNode, graph.nodes, fitToBounds, showToast, t]);
 
   const toView = useCallback((clientX: number, clientY: number) => {
     const svg = svgRef.current;
@@ -334,7 +336,7 @@ export default function Canvas({ mode, diagnostics = [] }: Props) {
       window.removeEventListener("pointerup", onUp);
       window.removeEventListener("pointercancel", onCancel);
     };
-  }, [viewport, graph.nodes, toView, selectNone, setConnectFrom]);
+  }, [viewport, graph.nodes, toView, selectNone]);
 
   /**
    * What activating a node does, per tool mode. Shared by pointer clicks and
@@ -565,7 +567,7 @@ export default function Canvas({ mode, diagnostics = [] }: Props) {
     <div className="canvas">
       <svg
         ref={svgRef}
-        viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
+        viewBox={`${viewBox.x} ${viewBox.y} ${viewBox.width} ${viewBox.height}`}
         className={`canvas__svg mode-${mode} ${spaceHeld ? "is-panning" : ""}`}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
@@ -580,8 +582,10 @@ export default function Canvas({ mode, diagnostics = [] }: Props) {
         {/* Backdrop lives outside the zoom group so it always catches clicks and
             never scales. Panning is a select-mode drag on this surface. */}
         <rect
-          width={VIEW_W}
-          height={VIEW_H}
+          x={viewBox.x}
+          y={viewBox.y}
+          width={viewBox.width}
+          height={viewBox.height}
           fill="var(--steel-950)"
           className="canvas__backdrop"
           onPointerDown={onBackdropPointerDown}
@@ -589,10 +593,10 @@ export default function Canvas({ mode, diagnostics = [] }: Props) {
 
         <g className="canvas__viewport" transform={transform}>
           <rect
-            x={-VIEW_W}
-            y={-VIEW_H}
-            width={VIEW_W * 3}
-            height={VIEW_H * 3}
+            x={viewBox.x - VIEW_W}
+            y={viewBox.y - VIEW_H}
+            width={viewBox.width + VIEW_W * 2}
+            height={viewBox.height + VIEW_H * 2}
             fill="url(#grid)"
             className="canvas__pan-surface"
             onPointerDown={onBackdropPointerDown}

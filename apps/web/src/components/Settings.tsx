@@ -1,6 +1,19 @@
 import { useEffect, useRef, useState, type DragEvent } from "react";
 const STATUS_AUTOHIDE_MS = 2000;
+
 import { api, type AppConfig, type Modality } from "../lib/api";
+/** Drop the injected built-in tier (product-owned providers) so per-user
+ *  config never persists or diffs against them. The built-in tier is
+ *  always re-injected from DEFAULT_CONFIG on load. */
+function stripBuiltin(c: AppConfig): AppConfig {
+  return {
+    ...c,
+    providers: Object.fromEntries(
+      Object.entries(c.providers).filter(([, p]) => p.source !== "builtin"),
+    ),
+  };
+}
+
 import {
   PRICING_FIELDS,
   type ModelPricing,
@@ -166,13 +179,22 @@ export default function Settings({ open, onClose, initialTab }: Props) {
       });
       setFormError("");
     }
-  }, [open]);
+  }, [open, t]);
 
   // Warn before leaving the page with unsaved changes.
   useEffect(() => {
-    if (!open) return;
+    if (!open || !config || !savedConfig) return;
     const handler = (e: BeforeUnloadEvent) => {
-      if (isDirty()) {
+      const persisted = stripBuiltin({
+        ...config,
+        providers: Object.fromEntries(
+          Object.entries(config.providers).map(([name, p]) => [
+            name,
+            newKey[name] ? { ...p, apiKey: newKey[name] } : p,
+          ]),
+        ),
+      });
+      if (JSON.stringify(persisted) !== JSON.stringify(stripBuiltin(savedConfig))) {
         e.preventDefault();
         e.returnValue = "";
       }
@@ -651,16 +673,6 @@ export default function Settings({ open, onClose, initialTab }: Props) {
       defaultProvider: c.providerName,
     });
   };
-
-  /** Drop the injected built-in tier (product-owned providers) so per-user
-   *  config never persists or diffs against them. The built-in tier is
-   *  always re-injected from DEFAULT_CONFIG on load. */
-  const stripBuiltin = (c: AppConfig): AppConfig => ({
-    ...c,
-    providers: Object.fromEntries(
-      Object.entries(c.providers).filter(([, p]) => p.source !== "builtin"),
-    ),
-  });
 
   const buildPersistConfig = (): AppConfig =>
     stripBuiltin({

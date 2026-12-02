@@ -230,6 +230,7 @@ export default function Canvas3D() {
   const sceneRef = useRef<SceneState | null>(null);
 
   // --- Mount-once effect: renderer, camera, lights, ground, loop, events. ---
+  // biome-ignore lint/correctness/useExhaustiveDependencies: scene setup must read the initial camera/viewport once; the graph-sync effect owns subsequent updates (audit L29)
   useEffect(() => {
     const mount = mountRef.current;
     if (!mount) return;
@@ -799,7 +800,6 @@ export default function Canvas3D() {
     // camera3d / viewport are read once at mount; the graph-sync effect below
     // owns everything that follows the graph. Reading them here on every graph
     // edit would restore a stale camera (audit L29).
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // --- Graph-sync effect: rebuild node/edge geometry when the graph changes. ---

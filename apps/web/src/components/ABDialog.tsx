@@ -47,7 +47,7 @@ export default function ABDialog({ open, graph, onClose, onLaunched, sample = nu
       setError(null);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open]);
+  }, [open, sample?.input]);
 
   const effectiveTarget = isSample
     ? sample!.targetNodeId

@@ -61,11 +61,13 @@
   - axe-core：1280 工作台 0、1024 工作台 0、Review Queue 对话框 0、768 边界页 0。
 - 截图：`/tmp/aw-app-1280.png`、`/tmp/aw-app-1024.png`、`/tmp/aw-app-768.png`、`/tmp/aw-account-dialog.png`、`/tmp/aw-review-dialog.png`。
 
-### 保留项
+### 保留项（第一轮记录，已关闭）
 
-- 低频 raw `.modal-backdrop` 尚未全部迁移 `Dialog`（FeedbackModal、BrandAssets、CalendarView、OperationsDashboard、CommandPalette、UpgradeGate 等）；ProductGallery 主弹窗保留 raw backdrop 以承载 detail/run 叠加层。
-- 画布固定 `viewBox 1440×640` 在窄高窗口存在上下信箱区，已用画布底色消除视觉断层，未改坐标系统。
-- `pnpm lint` 的 59 条 hook dependency warnings 属既有或本轮新增技术债，未作为失败门。
+> 以下为第一轮记录；所列项已在第二至第五轮关闭，最终见文末「原保留项清零（2026-12-02）」。
+
+- 低频 raw `.modal-backdrop` 当时尚未全部迁移 `Dialog`（FeedbackModal、BrandAssets、CalendarView、OperationsDashboard、CommandPalette、UpgradeGate 等）；ProductGallery 主弹窗保留 raw backdrop 以承载 detail/run 叠加层。
+- 画布固定 `viewBox 1440×640` 在当时窄高窗口存在上下信箱区，已用画布底色消除视觉断层，未改坐标系统。
+- `pnpm lint` 当时为 59 条 hook dependency warnings 属既有或本轮新增技术债，未作为失败门。
 
 ## 第二轮修复（2026-12-02）
 
@@ -93,7 +95,7 @@
   - `pnpm -C apps/web test`：114 文件 / 2070 测试通过（新增 6 例“失败显示错误并可重试/不再伪装空态”）。
   - `pnpm -C apps/web build` 通过，保留既有 >500kB chunk 警告；`pnpm lint` 退出 0、59 warnings（既有 hook dependency warnings）。
   - 运行时与 axe 未重跑；第一轮 1280/1024/Review 对话框/768 边界基线仍有效，本轮改动范围为面板内部异步状态与 Dialog 迁移，均有对应组件测试覆盖。
-- 未完成：ProductGallery 主弹窗的 raw backdrop、其余低频 modal 迁移仍待 AW-01 延续项处理；画布固定 viewBox 未改。
+- 当轮未完成（已在后续轮次关闭）：ProductGallery 主弹窗的 raw backdrop、其余低频 modal 迁移仍待 AW-01 延续项处理；画布固定 viewBox 未改。
 
 ### AW-07 低频弹窗与叠层收口（第三轮）
 
@@ -107,7 +109,7 @@
   - `pnpm -C apps/web build` 通过，保留既有 >500kB chunk 警告。
   - `pnpm lint` 退出 0、58 warnings（既有 hook dependency warnings）。
   - 运行时与 axe 未重跑；本轮为弹窗容器与组件内部状态，均有组件测试覆盖。
-- 未完成：`FormConnectorModal`、`UpgradeGate`、`ReviewQueue`、`AnnouncementBell`、`InvoiceList`、`BrandTermsModal`、`ProductLibrary`、`RunHistory`、`GlossaryModal`、`AnnouncementManager`、`TemplateFieldDialog`、`TriggersPanel` 仍为手写 backdrop，留待 AW-01 延续。
+- 当轮未完成（已在后续轮次关闭）：`FormConnectorModal`、`UpgradeGate`、`ReviewQueue`、`AnnouncementBell`、`InvoiceList`、`BrandTermsModal`、`ProductLibrary`、`RunHistory`、`GlossaryModal`、`AnnouncementManager`、`TemplateFieldDialog`、`TriggersPanel` 仍为手写 backdrop，留待 AW-01 延续。
 
 ### AW-07 剩余手写弹窗收口（第四轮）
 
@@ -133,3 +135,23 @@
 - 对比度：`#52646f` on 白 6.16、on `#eef1f3` 5.43、on `#e4e8eb` 5.00；`#8a5a00` on `#e4e8eb` 4.81。
 - 复测：1280 与 768 已登录 onboarding axe 均 0 violations；`typecheck` 通过、114 文件 / 2078 测试通过、`build` 通过、`lint` 退出 0（57 warnings）。
 - 提交：`fix(web): lift light-theme text contrast to AA`。
+
+### 原保留项清零（2026-12-02）
+
+- **画布 viewBox 响应式**：`apps/web/src/canvas/board.ts` 新增 `boardViewBox(stage)`，保持 1440×640 逻辑板不变，按舞台宽高比向上下或左右对称扩展 viewBox；`Canvas.tsx` 用 `ResizeObserver` 更新 viewBox，backdrop 与 pan-surface 覆盖扩展区域；`Minimap.tsx` 的可见矩形改用扩展后的 viewBox 计算。新增 `board.test.ts` 4 例（原生、窄高、超宽、未测量回退）；E2E 在 1024×768 与 1600×600 下断言 viewBox 比例与 SVG 实际比例一致、窄高时高度 >640 且 y<0、超宽时宽度 >1440 且 x<0。
+- **lint warnings 清零**：`pnpm lint`（biome）从 57 条 `useExhaustiveDependencies` 降到 0 warnings；自动修复 21 个文件后，手工把 `nameTaken/reportDuplicate/groupByGroup/runItem/acceptFile/setMainTab/triggerTabFlash/load/loadRuns` 等包 `useCallback`，并用 `tRef`/`void dep` 保留 mount-once 与语义依赖。`Canvas3D` 的 mount-once effect 保留 1 处带理由的 `biome-ignore`（场景初始化只读一次相机/viewport，后续由 graph-sync effect 接管）。
+- **回归修复**：`ProductGallery` 切过滤器重新拉取的行为由测试锁定，effect 恢复 `[open, filter, load]`；`CanvasPark` 的 `overrideVersion`、`ProtectedRoute` 的 `attempt` 仍在 deps 中并显式 `void`，拖拽结束/改密后重新同步不丢。
+- **门禁**：`npx tsc -p apps/web/tsconfig.json --noEmit` 通过；`pnpm -C apps/web test` 115 文件 / 2082 测试全过；`pnpm -C apps/web build` 通过（保留既有 >500kB chunk 提示）；`pnpm lint` 0 warnings（仅 2 条 biome 配置 schema info）；`pnpm e2e` 6/6 通过（含新增 viewBox 用例）。
+
+- **提交**：`fix(web): make canvas viewBox responsive and clear lint warnings`。
+
+## 产品定位口径（2026-12-02 澄清）
+
+- 准确定位：**多 Agent 节点的工作流 / 产线编排与执行平台**，不是多智能体自治协作平台。
+- 证据：
+  - `README.md` 首段自述 “A visual pipeline platform for AI agents — orchestrate LLMs, tools, and quality control into production lines”。
+  - `packages/core/src/graph.ts` 的 `NodeKind` 以 `textGen`/`imageGen`/`gate`/`branch`/`map`/`loop`/`parallel`/`fanout`/`select`/`subprocess`/`human` 等图节点为调度单位。
+  - `packages/server/src/engine.parallel.test.ts`、`engine.subprocess.test.ts` 覆盖同层并发分支与子流程调用。
+  - `apps/web/src/i18n/locales/zh/modals.json` 的 onboarding 文案明确“每个 Agent 是产线上的一个节点，产出物通过管道在节点间流动”。
+- 边界：Agent 之间经边与数据流传递结果，没有自由对话、协商、角色记忆或独立 runtime；`parallel` 只表达同层并发，`subprocess` 只引用另一张已保存的图。
+- 未决：AW-03「与 zeus / atlas 的画布/编排边界归一」仍为 planned（见 `handoff.md`）；拍板前不应把本产品表述为 Tier 0 的多智能体编排中枢。
