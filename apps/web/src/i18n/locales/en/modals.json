@@ -825,7 +825,6 @@
   },
   "userMenu": {
     "account": "Account",
-    "accountMenu": "Account menu",
     "loggedInAs": "Signed in: {{email}}",
     "profile": "Profile",
     "admin": "Admin",

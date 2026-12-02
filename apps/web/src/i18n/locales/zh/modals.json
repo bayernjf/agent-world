@@ -825,7 +825,6 @@
   },
   "userMenu": {
     "account": "账户",
-    "accountMenu": "账户菜单",
     "loggedInAs": "已登录：{{email}}",
     "profile": "个人中心",
     "admin": "管理",

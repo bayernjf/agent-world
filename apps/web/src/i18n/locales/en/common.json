@@ -19,7 +19,6 @@
     "glossary": "Glossary",
     "paletteTooltip": "Open the command palette: dialogs, add node, canvas actions",
     "palette": "Menu",
-    "paletteAria": "Open command palette",
     "expandControl": "Expand control panel",
     "collapseControl": "Collapse control panel",
     "expandInspector": "Expand inspector",
