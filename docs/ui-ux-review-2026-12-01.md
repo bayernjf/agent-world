@@ -2,7 +2,7 @@
 
 > 范围：`apps/web/src` 的 React 应用壳、画布工作区、Settings/确认弹窗、Toast 与命令面板。
 > 方法：`ui-ux-pro-max`（Accessibility / Touch / Layout / Navigation 检查表）、`redesign-existing-projects`（现有产品视觉审计）、`design-system`（令牌与状态规范）。
-> 边界：静态源码审计，未启动服务做浏览器截图或运行时交互走查；结论以源码证据为准，最终关闭项需在真实运行环境复核。
+> 边界：第一至四轮为静态源码审计；第五轮起在隔离栈（API 18792 / Web 5177）做运行时交互与 axe 复验，结论以运行证据为准。
 
 ## 结论
 
@@ -122,3 +122,14 @@
   - `pnpm lint` 退出 0、57 warnings（既有 hook dependency warnings）。
   - 运行时与 axe 未重跑；本轮为容器替换与内部状态，均有组件测试覆盖。
 - 至此 `apps/web/src` 内已无手写 `.modal-backdrop`；弹窗统一由 `Dialog` 承担 Escape、背景关闭、焦点陷阱、滚动锁与叠层顺序。
+
+### 运行时复验与 light theme 对比度收口（第五轮）
+
+- 隔离栈：`PORT=18792 DB_FILE=/tmp/aw-verify.db ALLOW_DEMO=1 ALLOW_REGISTRATION=1 pnpm exec tsx src/index.ts` + `VITE_API_PROXY_TARGET=http://localhost:18792 vite --port 5177`，未触碰开发库与既有容器。
+- `pnpm e2e` 5 个 spec 全通过（注册、建线、设置标签、登出重登、guest、demo）。
+- 弹窗运行时（Playwright，1280×900 与 1024×768）：Run history、Glossary、Reviews、Settings 均 `opened=true`、焦点进入面板、`aria-modal=true`、Escape 关闭、焦点归还触发按钮，`pageerror` 为空；对话框可访问名分别为 Run history / Terminology Cheat Sheet / Review Queue / Settings。
+- axe WCAG 2A/AA：1280 画布 0、1280 Review Queue 0、1024 画布 0；768 已登录 onboarding 暴露 1 条 `color-contrast`（11 节点，light theme）。
+- 修复：新增前景专用令牌 `--accent-text`（dark 沿用 `--power`，light 用 `#8a5a00`），68 处 `color: var(--accent)` 改为 `--accent-text`；light 的 `--text-tertiary`/`--ink-faint` 由 `#7a8590`/`#5d707c` 调深到 `#52646f`。边框与填充仍用 `--accent`，配色不变。
+- 对比度：`#52646f` on 白 6.16、on `#eef1f3` 5.43、on `#e4e8eb` 5.00；`#8a5a00` on `#e4e8eb` 4.81。
+- 复测：1280 与 768 已登录 onboarding axe 均 0 violations；`typecheck` 通过、114 文件 / 2078 测试通过、`build` 通过、`lint` 退出 0（57 warnings）。
+- 提交：`fix(web): lift light-theme text contrast to AA`。
