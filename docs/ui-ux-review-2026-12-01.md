@@ -94,3 +94,17 @@
   - `pnpm -C apps/web build` 通过，保留既有 >500kB chunk 警告；`pnpm lint` 退出 0、59 warnings（既有 hook dependency warnings）。
   - 运行时与 axe 未重跑；第一轮 1280/1024/Review 对话框/768 边界基线仍有效，本轮改动范围为面板内部异步状态与 Dialog 迁移，均有对应组件测试覆盖。
 - 未完成：ProductGallery 主弹窗的 raw backdrop、其余低频 modal 迁移仍待 AW-01 延续项处理；画布固定 viewBox 未改。
+
+### AW-07 低频弹窗与叠层收口（第三轮）
+
+- `FeedbackModal`、`BrandAssets`、`CalendarView`（含 `PlanDrawer`）、`OperationsDashboard`、`CommandPalette` 由手写 `.modal-backdrop` 迁移到 `Dialog`；各自维护的 Escape 监听删除，Escape、背景点击、焦点陷阱与滚动锁统一由基础组件接管。
+- `BrandAssets`、`CalendarView`、`OperationsDashboard` 的 `load` 从 `/* ignore */` 或仅 inline 错误改为 `loadError` + `AsyncState` 三态：首次失败显示错误与“刷新”，不再渲染空列表、空网格或空工作台；`OperationsDashboard` 轮询已有数据时保留数据并显示错误横幅。
+- `Dialog` 新增 `backdropClassName`；`ProductGallery` 主弹窗、`ArtifactDetail`、`RunProductViewer` 改为嵌套 `Dialog`，由 dialog stack 保证 Escape 只关闭最上层；`.gallery-detail` 的 z-index 提升为 `calc(var(--z-modal) + 10)`，避免被主弹窗遮挡。
+- i18n：`brandAssets.loading/loadFailed/deleteFailed`、`calendar.loading/loadFailed`、`operations.loading/loadFailed` 中英文补齐。
+- 验证：
+  - `pnpm -C apps/web typecheck` 通过。
+  - `pnpm -C apps/web test`：114 文件 / 2074 测试通过（新增 BrandAssets、CalendarView、OperationsDashboard 失败重试 3 例，ProductGallery 嵌套 Escape 1 例）。
+  - `pnpm -C apps/web build` 通过，保留既有 >500kB chunk 警告。
+  - `pnpm lint` 退出 0、58 warnings（既有 hook dependency warnings）。
+  - 运行时与 axe 未重跑；本轮为弹窗容器与组件内部状态，均有组件测试覆盖。
+- 未完成：`FormConnectorModal`、`UpgradeGate`、`ReviewQueue`、`AnnouncementBell`、`InvoiceList`、`BrandTermsModal`、`ProductLibrary`、`RunHistory`、`GlossaryModal`、`AnnouncementManager`、`TemplateFieldDialog`、`TriggersPanel` 仍为手写 backdrop，留待 AW-01 延续。
