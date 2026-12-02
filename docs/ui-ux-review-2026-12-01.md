@@ -61,11 +61,13 @@
   - axe-core：1280 工作台 0、1024 工作台 0、Review Queue 对话框 0、768 边界页 0。
 - 截图：`/tmp/aw-app-1280.png`、`/tmp/aw-app-1024.png`、`/tmp/aw-app-768.png`、`/tmp/aw-account-dialog.png`、`/tmp/aw-review-dialog.png`。
 
-### 保留项
+### 保留项（第一轮记录，已关闭）
 
-- 低频 raw `.modal-backdrop` 尚未全部迁移 `Dialog`（FeedbackModal、BrandAssets、CalendarView、OperationsDashboard、CommandPalette、UpgradeGate 等）；ProductGallery 主弹窗保留 raw backdrop 以承载 detail/run 叠加层。
-- 画布固定 `viewBox 1440×640` 在窄高窗口存在上下信箱区，已用画布底色消除视觉断层，未改坐标系统。
-- `pnpm lint` 的 59 条 hook dependency warnings 属既有或本轮新增技术债，未作为失败门。
+> 以下为第一轮记录；所列项已在第二至第五轮关闭，最终见文末「原保留项清零（2026-12-02）」。
+
+- 低频 raw `.modal-backdrop` 当时尚未全部迁移 `Dialog`（FeedbackModal、BrandAssets、CalendarView、OperationsDashboard、CommandPalette、UpgradeGate 等）；ProductGallery 主弹窗保留 raw backdrop 以承载 detail/run 叠加层。
+- 画布固定 `viewBox 1440×640` 在当时窄高窗口存在上下信箱区，已用画布底色消除视觉断层，未改坐标系统。
+- `pnpm lint` 当时为 59 条 hook dependency warnings 属既有或本轮新增技术债，未作为失败门。
 
 ## 第二轮修复（2026-12-02）
 
@@ -93,7 +95,7 @@
   - `pnpm -C apps/web test`：114 文件 / 2070 测试通过（新增 6 例“失败显示错误并可重试/不再伪装空态”）。
   - `pnpm -C apps/web build` 通过，保留既有 >500kB chunk 警告；`pnpm lint` 退出 0、59 warnings（既有 hook dependency warnings）。
   - 运行时与 axe 未重跑；第一轮 1280/1024/Review 对话框/768 边界基线仍有效，本轮改动范围为面板内部异步状态与 Dialog 迁移，均有对应组件测试覆盖。
-- 未完成：ProductGallery 主弹窗的 raw backdrop、其余低频 modal 迁移仍待 AW-01 延续项处理；画布固定 viewBox 未改。
+- 当轮未完成（已在后续轮次关闭）：ProductGallery 主弹窗的 raw backdrop、其余低频 modal 迁移仍待 AW-01 延续项处理；画布固定 viewBox 未改。
 
 ### AW-07 低频弹窗与叠层收口（第三轮）
 
@@ -107,7 +109,7 @@
   - `pnpm -C apps/web build` 通过，保留既有 >500kB chunk 警告。
   - `pnpm lint` 退出 0、58 warnings（既有 hook dependency warnings）。
   - 运行时与 axe 未重跑；本轮为弹窗容器与组件内部状态，均有组件测试覆盖。
-- 未完成：`FormConnectorModal`、`UpgradeGate`、`ReviewQueue`、`AnnouncementBell`、`InvoiceList`、`BrandTermsModal`、`ProductLibrary`、`RunHistory`、`GlossaryModal`、`AnnouncementManager`、`TemplateFieldDialog`、`TriggersPanel` 仍为手写 backdrop，留待 AW-01 延续。
+- 当轮未完成（已在后续轮次关闭）：`FormConnectorModal`、`UpgradeGate`、`ReviewQueue`、`AnnouncementBell`、`InvoiceList`、`BrandTermsModal`、`ProductLibrary`、`RunHistory`、`GlossaryModal`、`AnnouncementManager`、`TemplateFieldDialog`、`TriggersPanel` 仍为手写 backdrop，留待 AW-01 延续。
 
 ### AW-07 剩余手写弹窗收口（第四轮）
 
