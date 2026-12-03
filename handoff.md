@@ -10,7 +10,7 @@
 |---|---|---|---|---|---|---|---|
 | AW-01 | `runs_*` 指标进 Prometheus | done | p1 | self | 端到端现测：真实 run（demo 账号 + tpl-draft，`runs_total{status="done"} 1`、`runs_cost_usd_total 0.11818`、`runs_active 0`），Prometheus 经 collector 抓到 `runs_total done = 1`（`exported_job="agent-world"`） | `handoff.md` 端到端现测 2026-11-27 | 2026-11-27 |
 | AW-02 | 真实 org 归因数据 | done | p1 | self | 2026-11-27 产生第一笔真实归因：zeus 真实 org task `task-mwytu3j2-1spu8` + `pos:console-manage-verify` + `dept:console-manage-verify` → agent-world run `3bf2a29f-…`（tpl-draft，真实 ark-code-latest）→ model-hub `/costs/org` 三轴可查（2 calls / 947 in / 4624 out / 71728 micros）。路径为直接 run-create 带 `usageDimensions`；zeus executor 正式 dispatch（T-M7-02）仍未接线 | `handoff.md` 端到端现测 2026-11-27；model-hub `/api/admin/costs/org` | 2026-11-27 |
-| AW-03 | 与 zeus / atlas 的画布/编排边界归一 | planned | p2 | owner | 建议稿已提交（bayjf `docs/tier0/Tier0-AW-03-画布与编排边界-决策建议-2026-12-03.md`），推荐方案 A：三产品不合并、共享 `workflow-spec` / OTel trace 投影；待 owner 拍板，未拍板前不改架构契约 | `bayjf/docs/tier0/contracts/workflow-spec-v0.schema.json` | 2026-12-03 |
+| AW-03 | 与 zeus / atlas 的画布/编排边界归一 | planned | p3 | owner | 暂缓：owner 明确现在不考虑，放入待办最低优先级；仅在 owner 主动提时启动，不主动汇报。建议稿已提交（bayjf `docs/tier0/Tier0-AW-03-画布与编排边界-决策建议-2026-12-03.md`），推荐方案 A：三产品不合并、共享 `workflow-spec` / OTel trace 投影；未拍板前不改架构契约 | `bayjf/docs/tier0/contracts/workflow-spec-v0.schema.json` | 2026-12-03 |
 <!-- /tier0:todos -->
 
 
