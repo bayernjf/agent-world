@@ -1,4 +1,4 @@
-# Handoff
+# Handoff — agent-world
 
 ## 待办登记（标准）
 
@@ -112,6 +112,17 @@ State of Agent World as of 2026-10-07（#87 代码审计 §七 增量复核 8 �
 
 > **历史内容已归档**：2026-08-27 之前的全部变更记录、各阶段详细描述、质量门与已知 gap，已整体搬到 [docs/handoff-archive.md](docs/handoff-archive.md)。本文件只保留"项目当前状态 + 活跃任务 + 最近 6 个变更"。
 
+
+
+## 文档地图
+
+- 文档入口：`docs/README.md`。
+- 待办入口：本文件 `## 待办登记（标准）`。
+
+## 归档惯例
+
+- 最近 5 条变更保留在本文件；更早记录滚入 `docs/handoff-archive-YYYY-MM-DD.md`。
+- 归档文件冻结只读，不再追加新决策。
 
 ## Project documents
 
